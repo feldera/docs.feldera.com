@@ -13,8 +13,8 @@
 <meta name="color-scheme" content="only light">
 <link rel="icon" href="/img/favicon.ico" sizes="any">
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/css/styles.36b32a61.css">
-<script src="/assets/js/runtime~main.a3d2c311.js" defer="defer"></script>
-<script src="/assets/js/main.cf412c6f.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.129f2c06.js" defer="defer"></script>
+<script src="/assets/js/main.c4f2b8e2.js" defer="defer"></script>
 </head>
 <body class="navigation-with-keyboard">
 <svg style="display: none;"><defs>
@@ -255,7 +255,14 @@ configuration selects (the latest version, or the one that <code>version</code>
 or <code>datetime</code> selects).  The other hosts open the same version, so
 that all of the hosts read one snapshot.</li>
 <li class="">The hosts divide the snapshot&#x27;s data files, not its partitions, so an
-unpartitioned table divides as well as a partitioned one.</li>
+unpartitioned table divides as well as a partitioned one.  With a
+<code>filter</code> or <code>snapshot_filter</code>, the hosts divide only the files that
+the filter can match, according to the per-file statistics and
+partition values in the table&#x27;s transaction log.  They skip the same
+files as a connector that is not distributed, except with a filter
+that calls a function whose result can change, such as <code>now()</code>.  Such
+a filter skips no files, because the hosts could evaluate it
+differently.</li>
 <li class="">In <code>follow</code> and <code>snapshot_and_follow</code> modes, only one host follows the
 table&#x27;s transaction log after the snapshot, because the log is a
 single sequence of commits.  The other hosts end their input after

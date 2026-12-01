@@ -225,7 +225,7 @@ info:
     email: dev@feldera.com
   license:
     name: MIT OR Apache-2.0
-  version: 0.392.0
+  version: 0.393.0
 paths:
   /config/authentication:
     get:
@@ -13901,6 +13901,81 @@ components:
         - snapshot
         - catchup
         - always
+    IcebergWriteMode:
+      type: string
+      description: Behavior of the Iceberg output connector when its table already exists.
+      enum:
+        - append
+        - error_if_exists
+    IcebergWriterConfig:
+      allOf:
+        - $ref: '#/components/schemas/GlueCatalogConfig'
+        - $ref: '#/components/schemas/RestCatalogConfig'
+        - $ref: '#/components/schemas/S3TablesCatalogConfig'
+        - type: object
+          required:
+            - table_name
+            - catalog_type
+          properties:
+            catalog_type:
+              $ref: '#/components/schemas/IcebergCatalogType'
+            max_retries:
+              type: integer
+              format: int32
+              description: >-
+                Maximum retries of a failed write or commit, with backoff of up
+                to 10 seconds. Writing
+
+                a batch again after the table changed also counts. The connector
+                reports itself
+
+                unhealthy while it retries.
+
+
+                Defaults to unlimited, except when the table is opened at
+                pipeline start, which is
+
+                retried at most 10 times, for at most 5 minutes. Set to 0 to
+                disable retries.
+              nullable: true
+              minimum: 0
+            mode:
+              $ref: '#/components/schemas/IcebergWriteMode'
+            table_name:
+              type: string
+              description: Table name in the "namespace.table" format.
+            threads:
+              type: integer
+              description: >-
+                Number of threads that encode and upload a batch in parallel.
+                Defaults to 1.
+
+
+                More than 1 requires an `index` on the connector, so that all
+                changes of a key go to
+
+                one thread.
+              nullable: true
+              minimum: 1
+          additionalProperties:
+            type: string
+            description: >-
+              Storage options for configuring backend object store.
+
+
+              See the [list of available options in PyIceberg
+              documentation](https://py.iceberg.apache.org/configuration/#fileio).
+      description: >-
+        Iceberg output connector configuration.
+
+
+        The connector appends view changes to an Iceberg table as a change log.
+        Each row holds
+
+        the view columns, `__feldera_op` (`i` insert, `d` delete, `u` update),
+        and the batch
+
+        time `__feldera_ts`. Each output batch is one Iceberg snapshot.
     InputEndpointConfig:
       allOf:
         - $ref: '#/components/schemas/ConnectorConfig'
@@ -20082,6 +20157,76 @@ components:
 
             - [S3 specific flags](https://rclone.org/s3/)
           nullable: true
+        gc_files_per_delete:
+          type: integer
+          format: int64
+          description: >-
+            The most files that one `rclone delete` run of the object store
+
+            garbage collection removes, for example `10000`.
+
+
+            rclone looks up every file of a run before it deletes any, and its
+
+            memory grows with the files of the run until the run ends, so this
+
+            bounds its memory: about 100 MiB for 10,000 files. Must be at least
+            1.
+
+
+            Default: 10000
+          default: 10000
+          nullable: true
+          minimum: 0
+        gc_pass_new_files:
+          type: integer
+          format: int64
+          description: >-
+            The batch files that one pass of the object store garbage collection
+
+            may take beyond those of the oldest checkpoint that retention no
+
+            longer keeps, for example `100000`.
+
+
+            After each push, the garbage collection removes the checkpoints that
+
+            retention no longer keeps, in passes, oldest first. A pass takes
+
+            checkpoints until their batch files exceed those of its oldest
+
+            checkpoint by this many, and holds the names of these files in
+            memory,
+
+            so this bounds the memory of a pass. A pass always takes its oldest
+
+            checkpoint, however many files it has.
+
+
+            Default: 100000
+          default: 100000
+          nullable: true
+          minimum: 0
+        gc_time_budget:
+          type: string
+          description: >-
+            The time after which the object store garbage collection that
+            follows
+
+            a push starts no new pass, for example `5m`.
+
+
+            The next push waits for the garbage collection. The checkpoints that
+
+            it leaves when the time runs out stay in the bucket, and can still
+            be
+
+            restored, until the garbage collection of a later push removes them.
+
+
+            Default: 5m
+          default: 5m
+          nullable: true
         ignore_checksum:
           type: boolean
           description: >-
@@ -20090,7 +20235,7 @@ components:
 
             This can significantly improve the throughput.
 
-            Defualt: false
+            Default: false
           nullable: true
         min_retention:
           type: string
@@ -20101,7 +20246,8 @@ components:
             deletion, for example `30d`. All younger checkpoints will be
             preserved.
 
-            Unset selects the default, `DEFAULT_RETENTION_MIN_AGE`.
+
+            Default: 30d
           default: 30d
           nullable: true
         multi_thread_cutoff:
@@ -20246,9 +20392,10 @@ components:
             object store while in standby mode, for example `10s`.
 
 
-            Applies only when `start_from_checkpoint` is set to `latest`. Unset
+            Applies only when `start_from_checkpoint` is set to `latest`.
 
-            selects the default, `DEFAULT_PULL_INTERVAL`.
+
+            Default: 10s
           default: 10s
           nullable: true
         start_from_checkpoint:
@@ -20678,6 +20825,17 @@ components:
               type: string
               enum:
                 - iceberg_input
+        - type: object
+          required:
+            - name
+            - config
+          properties:
+            config:
+              $ref: '#/components/schemas/IcebergWriterConfig'
+            name:
+              type: string
+              enum:
+                - iceberg_output
         - type: object
           required:
             - name

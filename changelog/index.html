@@ -13,8 +13,8 @@
 <meta name="color-scheme" content="only light">
 <link rel="icon" href="/img/favicon.ico" sizes="any">
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/css/styles.36b32a61.css">
-<script src="/assets/js/runtime~main.a3d2c311.js" defer="defer"></script>
-<script src="/assets/js/main.cf412c6f.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.129f2c06.js" defer="defer"></script>
+<script src="/assets/js/main.c4f2b8e2.js" defer="defer"></script>
 </head>
 <body class="navigation-with-keyboard">
 <svg style="display: none;"><defs>
@@ -24,6 +24,30 @@
 <p><a href="https://github.com/feldera/feldera/releases/" target="_blank" rel="noopener noreferrer" class="">Release notes</a> for the Open
 Source edition can be found on github.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="unreleased">Unreleased<a href="#unreleased" class="hash-link" aria-label="Direct link to Unreleased" title="Direct link to Unreleased" translate="no">​</a></h2>
+<ul>
+<li class="">The PostgreSQL output connector in materialized mode now writes an update
+of a row that is not in the table. Before, the <code>UPDATE</code> did not change the
+table, so a row that is missing because an earlier batch failed to write
+stayed missing until its key was deleted and inserted again. This repairs
+a missing row only when its key gets an update. It does not make the table
+complete. The connector still updates the rows that are
+there with an <code>UPDATE</code>, and inserts the other rows with
+<code>INSERT ... ON CONFLICT (key) DO UPDATE</code>. So an update of a missing row
+fires <code>INSERT</code> triggers, and fails if the table has a <code>NOT NULL</code> column
+with no default that the view does not write. With
+<code>on_conflict_do_nothing</code>, updates do not change.</li>
+<li class="">In the Enterprise edition, the garbage collection that follows a checkpoint
+push works in passes of bounded size and starts no pass after 5 minutes,
+leaving the other expired checkpoints to later pushes. Neither the pipeline
+nor rclone holds the names of every file of a large backlog in memory any
+more, and the next push waits for the garbage collection no longer than the
+time budget plus one pass. The new <code>sync</code> settings <code>gc_pass_new_files</code>,
+<code>gc_files_per_delete</code> and <code>gc_time_budget</code> set the limits; see <a class="" href="/pipelines/checkpoint-sync/#garbage-collection">Garbage
+collection</a>.</li>
+<li class="">Added the <a class="" href="/connectors/sinks/iceberg/">Iceberg output connector</a>, in preview.
+It appends the changes of a view to an Iceberg table as CDC rows, through
+a REST, AWS Glue, or Amazon S3 Tables catalog.</li>
+</ul>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="v03910">v0.391.0<a href="#v03910" class="hash-link" aria-label="Direct link to v0.391.0" title="Direct link to v0.391.0" translate="no">​</a></h2>
 <ul>
 <li class="">Security: with client certificates (<code>mtls.enabled</code>), a pipeline admits

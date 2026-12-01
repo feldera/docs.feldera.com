@@ -13,8 +13,8 @@
 <meta name="color-scheme" content="only light">
 <link rel="icon" href="/img/favicon.ico" sizes="any">
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/css/styles.36b32a61.css">
-<script src="/assets/js/runtime~main.a3d2c311.js" defer="defer"></script>
-<script src="/assets/js/main.cf412c6f.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.129f2c06.js" defer="defer"></script>
+<script src="/assets/js/main.c4f2b8e2.js" defer="defer"></script>
 </head>
 <body class="navigation-with-keyboard">
 <svg style="display: none;"><defs>
@@ -58,6 +58,17 @@ and so writes an explicit NULL rather than letting PostgreSQL apply the default.
 <li class="">Maintains the target table as a materialized snapshot of the view</li>
 <li class="">Updates existing records in-place and removes deleted records</li>
 </ul>
+<p>The connector writes an update in one statement: an <code>UPDATE</code> of the rows
+that are in the table, and an <code>INSERT ... ON CONFLICT (key) DO UPDATE</code> of
+the rows that are not, for example a row that is missing because an earlier
+batch failed to write. This repairs a missing row only when its key gets an
+update: other missing rows stay missing. An update of a row that is there changes only the
+columns of the view: it does not check the other columns and does not use a
+value of a sequence. An update of a missing row is an insert: it fires
+<code>INSERT</code> triggers, and fails if the table has a <code>NOT NULL</code> column with no
+default that the view does not write. With <code>on_conflict_do_nothing</code>, the
+connector writes an update as an <code>UPDATE</code> only, which does not change the
+table when the row is not there.</p>
 <h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="cdc-mode">CDC mode<a href="#cdc-mode" class="hash-link" aria-label="Direct link to CDC mode" title="Direct link to CDC mode" translate="no">​</a></h4>
 <p>In CDC mode (<code>&quot;mode&quot;: &quot;cdc&quot;</code>), the connector writes all operations as <code>INSERT</code> operations into an append-only event log. This mode:</p>
 <ul>
