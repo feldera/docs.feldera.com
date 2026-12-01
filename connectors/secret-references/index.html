@@ -13,8 +13,8 @@
 <meta name="color-scheme" content="only light">
 <link rel="icon" href="/img/favicon.ico" sizes="any">
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/css/styles.36b32a61.css">
-<script src="/assets/js/runtime~main.607672c2.js" defer="defer"></script>
-<script src="/assets/js/main.a67c6b0d.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.a3d2c311.js" defer="defer"></script>
+<script src="/assets/js/main.cf412c6f.js" defer="defer"></script>
 </head>
 <body class="navigation-with-keyboard">
 <svg style="display: none;"><defs>
@@ -63,6 +63,16 @@ whitespace is replaced only up to its first <code>@</code>:
 <p>Format configuration errors report a safe error category and a corrective
 action instead of quoting the rejected value, including for short secrets.
 JSON log fields are redacted before serialization adds JSON escaping.</p>
+<p>An error from a driver or client library can echo the connection string or
+the option value it was given. The Postgres connectors show errors from the
+Postgres driver through a wrapper whose text has connection passwords,
+<code>password=</code> values and rejected Kafka option values removed and registered
+secret values replaced, so a log line or a message that includes the error
+is safe. The wrapper keeps the raw error in a private field, for code that
+checks its kind or code, and never prints it. Errors from the replication
+library of the Postgres CDC connector, and library errors in other
+connectors, still show as the library writes them, within the registry&#x27;s
+limits.</p>
 <p>The pipeline also registers values from declared credential fields and replaces
 matching diagnostic text with <code>[REDACTED]</code>. The same length and token limits
 apply. A Secret reference remains protected regardless of its destination field,

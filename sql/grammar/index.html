@@ -13,8 +13,8 @@
 <meta name="color-scheme" content="only light">
 <link rel="icon" href="/img/favicon.ico" sizes="any">
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/css/styles.36b32a61.css">
-<script src="/assets/js/runtime~main.607672c2.js" defer="defer"></script>
-<script src="/assets/js/main.a67c6b0d.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.a3d2c311.js" defer="defer"></script>
+<script src="/assets/js/main.cf412c6f.js" defer="defer"></script>
 </head>
 <body class="navigation-with-keyboard">
 <svg style="display: none;"><defs>
@@ -266,11 +266,17 @@ section</a>.</p>
 <p>A scalar sub-query is a sub-query used as an expression. If the
 sub-query returns no rows, the value is <code>NULL</code>; if it returns more
 than one row, it is an error.</p>
-<p><code>IN</code>, <code>EXISTS</code>, and scalar sub-queries can occur in any place where an
-expression can occur (such as the <code>SELECT</code> clause, <code>WHERE</code> clause,
-<code>ON</code> clause of a <code>JOIN</code>, or as an argument to an aggregate function).</p>
-<p>An <code>IN</code>, <code>EXISTS</code>, or scalar sub-query may be correlated; that is,
-it may refer to tables in the <code>FROM</code> clause of an enclosing query.</p>
+<p><code>IN</code>, <code>EXISTS</code>, and <code>UNIQUE</code> sub-queries, quantified comparisons
+(<code>value &lt;OP&gt; ANY (query)</code>, and the same with <code>SOME</code> or <code>ALL</code>), and
+scalar sub-queries can occur in any place where an expression can
+occur (such as the <code>SELECT</code> clause, <code>WHERE</code> clause, <code>ON</code> clause of a
+<code>JOIN</code>, or as an argument to an aggregate function).  The <a class="" href="/sql/comparisons/#any">comparison
+operations</a> describe the results of quantified
+comparisons and <code>UNIQUE</code>.  <code>IN</code> and quantified comparisons <a class="" href="/sql/comparisons/#comparing-row-values">reject
+<code>ROW</code> values</a> on the left, such
+as <code>(a, b) IN (SELECT x, y FROM t)</code>.</p>
+<p>All these sub-queries and <code>ARRAY</code> sub-queries may be correlated; that
+is, they may refer to tables in the <code>FROM</code> clause of an enclosing query.</p>
 <p><code>GROUP BY DISTINCT</code> removes duplicate grouping sets (for example,
 <code>GROUP BY DISTINCT GROUPING SETS ((a), (a, b), (a))</code> is equivalent to
 <code>GROUP BY GROUPING SETS ((a), (a, b))</code>); <code>GROUP BY ALL</code> is equivalent
