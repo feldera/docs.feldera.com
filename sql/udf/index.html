@@ -13,8 +13,8 @@
 <meta name="color-scheme" content="only light">
 <link rel="icon" href="/img/favicon.ico" sizes="any">
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/css/styles.36b32a61.css">
-<script src="/assets/js/runtime~main.129f2c06.js" defer="defer"></script>
-<script src="/assets/js/main.c4f2b8e2.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.2e26ccd6.js" defer="defer"></script>
+<script src="/assets/js/main.c2d5f568.js" defer="defer"></script>
 </head>
 <body class="navigation-with-keyboard">
 <svg style="display: none;"><defs>
@@ -179,6 +179,13 @@ library function names.  Future additions to the SQL library may
 introduce functions that clash with user-defined function names.  We
 recommend users to use function names that are unlikely to
 match future additions, e.g., by using an unusual custom prefix.</p>
+</li>
+<li class="">
+<p>The names of user-defined functions, user-defined aggregates, and
+their parameters can contain only letters, digits, and <code>_</code>, and must
+start with a letter or <code>_</code>.  These names cannot be <code>_</code> or a
+<a href="https://doc.rust-lang.org/reference/keywords.html" target="_blank" rel="noopener noreferrer" class="">Rust keyword</a>,
+such as <code>type</code> or <code>loop</code>.</p>
 </li>
 <li class="">
 <p>Polymorphic functions are not supported.  For example, in SQL the
