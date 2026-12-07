@@ -225,7 +225,7 @@ info:
     email: dev@feldera.com
   license:
     name: MIT OR Apache-2.0
-  version: 0.394.0
+  version: 0.395.0
 paths:
   /config/authentication:
     get:
@@ -9888,13 +9888,15 @@ components:
                 connector runs on every host, and each host writes the part of
                 the
 
-                output on its own workers.  Only the null output transport, and
-                the
+                output on its own workers.  Only the null output transport, the
 
                 Delta Lake output transport with `mode: append` and
 
-                `update_mode: cdc`, support this setting.  On other output
-                transports,
+                `update_mode: cdc`, and the Kafka output transport with `index`
+                and no
+
+                `postprocessor`, support this setting.  On other output
+                connectors,
 
                 it has no effect.  A distributed Delta Lake output commits each
 
@@ -10024,7 +10026,22 @@ components:
                 been produced by the circuit but not yet sent via the output
                 transport endpoint
 
-                nor stored in the output buffer (see `enable_output_buffer`).
+                nor stored in the output buffer (see `enable_output_buffer`). 
+                The circuit
+
+                waits only when these records are in two or more batches, so one
+                batch
+
+                bigger than the limit, such as the output of a large
+                transaction, does
+
+                not stop the circuit while the endpoint writes it.  The endpoint
+                can then
+
+                queue up to two such batches, the one that it is writing and the
+                next
+
+                one.
 
 
                 Note that this is not a hard bound: there can be a small delay
@@ -11638,6 +11655,44 @@ components:
           default: null
           nullable: true
           minimum: 0
+        adaptive_bloom_filter:
+          type: boolean
+          description: >-
+            Experimental adaptive Bloom filters: evict Bloom filter modules from
+
+            memory at runtime under memory pressure, and restore them from
+            storage
+
+            when pressure is low again.
+
+
+            Applies to filters of 64 KiB or more. Such a filter never keeps more
+
+            modules than loading it from storage would keep, even at low
+            pressure.
+
+            At high memory pressure, these filters keep one module less, at most
+            one
+
+            step every 10 seconds. The last module goes only at critical
+            pressure,
+
+            and no step is taken when freeing every module the step could free
+
+            would not end the pressure. After each 60 seconds of low
+
+            pressure, they may keep one module more, and read it back from
+            storage,
+
+            at most 16 MiB a second and never past the moderate pressure
+            threshold.
+
+            Files on storage always keep every module.
+
+
+            The default is `false`.
+          default: null
+          nullable: true
         adaptive_joins:
           type: boolean
           description: >-
@@ -11789,42 +11844,6 @@ components:
             False-positive rate for Bloom filters on batches on storage.
 
             Deprecated: use `storage.bloom_false_positive_rate` instead.
-          default: null
-          nullable: true
-        bloom_filter_eviction:
-          type: boolean
-          description: >-
-            Experimental: drop Bloom filter modules at runtime under memory
-
-            pressure, and read them back from storage when pressure is low
-            again.
-
-
-            Applies to filters of 64 KiB or more. Such a filter never keeps more
-
-            modules than loading it from storage would keep, even at low
-            pressure.
-
-            At high memory pressure, these filters keep one module less, at most
-            one
-
-            step every 10 seconds. The last module goes only at critical
-            pressure,
-
-            and no step is taken when freeing every module the step could free
-
-            would not end the pressure. After each 60 seconds of low
-
-            pressure, they may keep one module more, and read it back from
-            storage,
-
-            at most 16 MiB a second and never past the moderate pressure
-            threshold.
-
-            Files on storage always keep every module.
-
-
-            The default is `false`.
           default: null
           nullable: true
         buffer_cache_allocation_strategy:
@@ -14396,6 +14415,42 @@ components:
             See <https://docs.feldera.com/connectors/sources/kafka#metadata> for
             details.
           nullable: true
+        lateness_unit_ms:
+          type: integer
+          format: int64
+          description: >-
+            With `synchronize_partitions`, the number of milliseconds in one
+            unit
+
+            of an integer column with `LATENESS` in the table, if the column's
+
+            values follow the Kafka event timestamps in those units.  For
+            example,
+
+            set it to 1 for a column of milliseconds, or 1000 for a column of
+
+            seconds.
+
+
+            The connector ingests records up to the table's `LATENESS` past the
+
+            earliest timestamp that it may still receive.  A `TIMESTAMP` or
+            `DATE`
+
+            column's `LATENESS` is an interval, so the connector knows its
+            length
+
+            in milliseconds, but an integer column's `LATENESS` is in the
+            column's
+
+            own units.  Without this option, the connector does not use an
+            integer
+
+            column's `LATENESS`, which is always safe but can make a distributed
+
+            connector ingest one timestamp at a time.
+          nullable: true
+          minimum: 0
         log_level:
           allOf:
             - $ref: '#/components/schemas/KafkaLogLevel'
@@ -14517,7 +14572,18 @@ components:
             ingestion across partitions, ingesting records in order of their
             Kafka
 
-            event timestamps.
+            event timestamps.  The connector ingests only the records whose
+
+            timestamps are no later than the earliest of its partitions' latest
+
+            timestamps, plus the table's `LATENESS`.  A distributed
+
+            connector does the same across all of its hosts, through the
+            multihost
+
+            coordinator.  Synchronized input can be slower, because the slowest
+
+            partition sets the pace for all of them.
 
 
             Pitfalls of this solution include:
@@ -14559,16 +14625,10 @@ components:
             the first event that will be added to that partition.
 
 
-            - In a topic with `N` nonempty partitions, at least `N - 1` events
-            will
+            - A partition that stops receiving events holds back the events of
+            the
 
-            always be left unprocessed (one in each of `N - 1` partitions),
-            because
-
-            there is no way to know the timestamp for the next event to be added
-            to
-
-            the partition whose events have been completely processed.
+            other partitions that are later than its latest event.
         topic:
           type: string
           description: Topic to subscribe to.

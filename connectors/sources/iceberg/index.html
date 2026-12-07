@@ -13,8 +13,8 @@
 <meta name="color-scheme" content="only light">
 <link rel="icon" href="/img/favicon.ico" sizes="any">
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/css/styles.36b32a61.css">
-<script src="/assets/js/runtime~main.2e26ccd6.js" defer="defer"></script>
-<script src="/assets/js/main.c2d5f568.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.e1b17565.js" defer="defer"></script>
+<script src="/assets/js/main.9035e8ef.js" defer="defer"></script>
 </head>
 <body class="navigation-with-keyboard">
 <svg style="display: none;"><defs>
@@ -193,11 +193,20 @@ sync</a>).</li>
 </ul>
 <p>Limits:</p>
 <ul>
-<li class="">A distributed connector does not support
-<a href="#ingesting-time-series-data-from-iceberg" class=""><code>timestamp_column</code></a>,
-because each host reads its part of the snapshot in its own order.
-Thus, <a class="" href="/sql/streaming/#lateness-expressions">tables with LATENESS</a> that need the snapshot in timestamp order
-cannot use a distributed connector.</li>
+<li class="">A distributed connector that feeds a <a class="" href="/sql/streaming/#lateness-expressions">table with LATENESS</a> must set
+<a href="#ingesting-time-series-data-from-iceberg" class=""><code>timestamp_column</code></a>.
+Otherwise, a host that reads ahead of the others could make their
+records late, so the pipeline refuses to start.  With
+<code>timestamp_column</code>, the hosts read their parts of the snapshot in
+timestamp order together, through the multihost coordinator.  A host
+ingests a range of timestamps only when no host still has an earlier
+range to ingest, so the slowest host sets the pace.  A host that reads
+ahead of the others holds its ranges back, up to the connector&#x27;s queue
+limits (<code>max_queued_records</code>).  Each range is as wide as the
+<code>LATENESS</code> of <code>timestamp_column</code>, and moving to the next range waits
+for the multihost coordinator, so a <code>LATENESS</code> that is short compared
+with the time that the snapshot covers makes reading it slow.  For now,
+such a connector requires <code>transaction_mode</code> to be <code>none</code>.</li>
 <li class="">The pipeline and its multihost coordinator must both support
 distributed Iceberg connectors.  Otherwise, the pipeline fails to
 start.</li>

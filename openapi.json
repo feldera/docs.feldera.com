@@ -10,7 +10,7 @@
     "license": {
       "name": "MIT OR Apache-2.0"
     },
-    "version": "0.394.0"
+    "version": "0.395.0"
   },
   "paths": {
     "/config/authentication": {
@@ -9937,7 +9937,7 @@
             "properties": {
               "distributed": {
                 "type": "boolean",
-                "description": "Divide the work of this connector among the hosts of a multihost\npipeline.\n\nFor an input connector: when `false` (the default), the connector runs\non one host, which reads all of its input. When `true`, the connector\nruns on every host, and each host reads a different part of the input.\nOnly the Kafka, Delta Lake, and Iceberg input transports support this\nsetting.\n\nFor an output connector: when `false` (the default), the connector\nruns on one host, which writes all of its output.  When `true`, the\nconnector runs on every host, and each host writes the part of the\noutput on its own workers.  Only the null output transport, and the\nDelta Lake output transport with `mode: append` and\n`update_mode: cdc`, support this setting.  On other output transports,\nit has no effect.  A distributed Delta Lake output commits each\ntransaction once, through its part on one host, and it does not support\noutput buffering.\n\nIn a single-host pipeline, this setting has no effect.\n\nVersions of Feldera that predate this option ignore it."
+                "description": "Divide the work of this connector among the hosts of a multihost\npipeline.\n\nFor an input connector: when `false` (the default), the connector runs\non one host, which reads all of its input. When `true`, the connector\nruns on every host, and each host reads a different part of the input.\nOnly the Kafka, Delta Lake, and Iceberg input transports support this\nsetting.\n\nFor an output connector: when `false` (the default), the connector\nruns on one host, which writes all of its output.  When `true`, the\nconnector runs on every host, and each host writes the part of the\noutput on its own workers.  Only the null output transport, the\nDelta Lake output transport with `mode: append` and\n`update_mode: cdc`, and the Kafka output transport with `index` and no\n`postprocessor`, support this setting.  On other output connectors,\nit has no effect.  A distributed Delta Lake output commits each\ntransaction once, through its part on one host, and it does not support\noutput buffering.\n\nIn a single-host pipeline, this setting has no effect.\n\nVersions of Feldera that predate this option ignore it."
               },
               "format": {
                 "allOf": [
@@ -9969,7 +9969,7 @@
               "max_queued_records": {
                 "type": "integer",
                 "format": "int64",
-                "description": "Backpressure threshold, in records.\n\nMaximal number of records queued by the endpoint before the endpoint\nis paused by the backpressure mechanism.\n\nFor input endpoints, this setting bounds the number of records that have\nbeen received from the input transport but haven't yet been consumed by\nthe circuit, since the circuit is still busy processing previous inputs.\nFor a distributed input connector, the bound applies to the connector as\na whole, and each host queues its share of it.\n\nFor output endpoints, this setting bounds the number of records that have\nbeen produced by the circuit but not yet sent via the output transport endpoint\nnor stored in the output buffer (see `enable_output_buffer`).\n\nNote that this is not a hard bound: there can be a small delay between\nthe backpressure mechanism is triggered and the endpoint is paused, during\nwhich more data may be queued.\n\nThe default is 1 million.",
+                "description": "Backpressure threshold, in records.\n\nMaximal number of records queued by the endpoint before the endpoint\nis paused by the backpressure mechanism.\n\nFor input endpoints, this setting bounds the number of records that have\nbeen received from the input transport but haven't yet been consumed by\nthe circuit, since the circuit is still busy processing previous inputs.\nFor a distributed input connector, the bound applies to the connector as\na whole, and each host queues its share of it.\n\nFor output endpoints, this setting bounds the number of records that have\nbeen produced by the circuit but not yet sent via the output transport endpoint\nnor stored in the output buffer (see `enable_output_buffer`).  The circuit\nwaits only when these records are in two or more batches, so one batch\nbigger than the limit, such as the output of a large transaction, does\nnot stop the circuit while the endpoint writes it.  The endpoint can then\nqueue up to two such batches, the one that it is writing and the next\none.\n\nNote that this is not a hard bound: there can be a small delay between\nthe backpressure mechanism is triggered and the endpoint is paused, during\nwhich more data may be queued.\n\nThe default is 1 million.",
                 "minimum": 0
               },
               "max_queued_size": {
@@ -10843,6 +10843,12 @@
             "nullable": true,
             "minimum": 0
           },
+          "adaptive_bloom_filter": {
+            "type": "boolean",
+            "description": "Experimental adaptive Bloom filters: evict Bloom filter modules from\nmemory at runtime under memory pressure, and restore them from storage\nwhen pressure is low again.\n\nApplies to filters of 64 KiB or more. Such a filter never keeps more\nmodules than loading it from storage would keep, even at low pressure.\nAt high memory pressure, these filters keep one module less, at most one\nstep every 10 seconds. The last module goes only at critical pressure,\nand no step is taken when freeing every module the step could free\nwould not end the pressure. After each 60 seconds of low\npressure, they may keep one module more, and read it back from storage,\nat most 16 MiB a second and never past the moderate pressure threshold.\nFiles on storage always keep every module.\n\nThe default is `false`.",
+            "default": null,
+            "nullable": true
+          },
           "adaptive_joins": {
             "type": "boolean",
             "description": "Enable adaptive joins.\n\nAdaptive joins dynamically change their partitioning policy to avoid skew.\n\nAdaptive joins are disabled by default.",
@@ -10882,12 +10888,6 @@
             "type": "number",
             "format": "double",
             "description": "False-positive rate for Bloom filters on batches on storage.\n\nDeprecated: use `storage.bloom_false_positive_rate` instead.",
-            "default": null,
-            "nullable": true
-          },
-          "bloom_filter_eviction": {
-            "type": "boolean",
-            "description": "Experimental: drop Bloom filter modules at runtime under memory\npressure, and read them back from storage when pressure is low again.\n\nApplies to filters of 64 KiB or more. Such a filter never keeps more\nmodules than loading it from storage would keep, even at low pressure.\nAt high memory pressure, these filters keep one module less, at most one\nstep every 10 seconds. The last module goes only at critical pressure,\nand no step is taken when freeing every module the step could free\nwould not end the pressure. After each 60 seconds of low\npressure, they may keep one module more, and read it back from storage,\nat most 16 MiB a second and never past the moderate pressure threshold.\nFiles on storage always keep every module.\n\nThe default is `false`.",
             "default": null,
             "nullable": true
           },
@@ -12588,6 +12588,13 @@
             "description": "Whether to include Kafka topic in the record metadata.\n\nWhen `true`, Kafka topic from which the message was read is available via the `CONNECTOR_METADATA()` function.\nSee <https://docs.feldera.com/connectors/sources/kafka#metadata> for details.",
             "nullable": true
           },
+          "lateness_unit_ms": {
+            "type": "integer",
+            "format": "int64",
+            "description": "With `synchronize_partitions`, the number of milliseconds in one unit\nof an integer column with `LATENESS` in the table, if the column's\nvalues follow the Kafka event timestamps in those units.  For example,\nset it to 1 for a column of milliseconds, or 1000 for a column of\nseconds.\n\nThe connector ingests records up to the table's `LATENESS` past the\nearliest timestamp that it may still receive.  A `TIMESTAMP` or `DATE`\ncolumn's `LATENESS` is an interval, so the connector knows its length\nin milliseconds, but an integer column's `LATENESS` is in the column's\nown units.  Without this option, the connector does not use an integer\ncolumn's `LATENESS`, which is always safe but can make a distributed\nconnector ingest one timestamp at a time.",
+            "nullable": true,
+            "minimum": 0
+          },
           "log_level": {
             "allOf": [
               {
@@ -12633,7 +12640,7 @@
           },
           "synchronize_partitions": {
             "type": "boolean",
-            "description": "When lateness is enabled on a Feldera table, Feldera only produces\ncorrect output if input arrives approximately in order within the bounds\nof the lateness.  The Feldera Kafka input connector can reorder input\nwhen there are multiple partitions:\n\n- If partitions start at different times, then reading all the\npartitions in parallel will naturally consume data out of order.\n\n- Even if they start at the same time, partitions might contain events\nat different rates.\n\n- Even if the partitions start at the same time and have the same number\nof events per unit time, if partitions are spread across brokers,\ndifferent brokers may fetch data at different rates.\n\n- Even if all of the partitions are on a single broker, one cannot\nexpect all of the partitions to naturally remain exactly in sync\nforever.\n\nSetting this option to `true` addresses the issue by synchronizing\ningestion across partitions, ingesting records in order of their Kafka\nevent timestamps.\n\nPitfalls of this solution include:\n\n- Kafka event timestamps are not necessarily monotonically increasing\neven within a single partition.  If timestamps jump backward beyond\nthe lateness, then this can also cause correctness problems.\n\n(This can be avoided by keeping clocks on Kafka producers and brokers\nsynchronized.)\n\n- If an event with a timestamp far in the future is added to a\npartition, that event, and all those that follow it, will never be\nprocessed.\n\n- If one or a few partitions have timestamps far behind the others, only\nthose partitions will be processed until all the old events are\nprocessed.  (This is the flip side of the previous pitfall.)\n\n- One or more empty partitions will prevent any data from being\nprocessed at all, because there is no way to know the timestamp for\nthe first event that will be added to that partition.\n\n- In a topic with `N` nonempty partitions, at least `N - 1` events will\nalways be left unprocessed (one in each of `N - 1` partitions), because\nthere is no way to know the timestamp for the next event to be added to\nthe partition whose events have been completely processed."
+            "description": "When lateness is enabled on a Feldera table, Feldera only produces\ncorrect output if input arrives approximately in order within the bounds\nof the lateness.  The Feldera Kafka input connector can reorder input\nwhen there are multiple partitions:\n\n- If partitions start at different times, then reading all the\npartitions in parallel will naturally consume data out of order.\n\n- Even if they start at the same time, partitions might contain events\nat different rates.\n\n- Even if the partitions start at the same time and have the same number\nof events per unit time, if partitions are spread across brokers,\ndifferent brokers may fetch data at different rates.\n\n- Even if all of the partitions are on a single broker, one cannot\nexpect all of the partitions to naturally remain exactly in sync\nforever.\n\nSetting this option to `true` addresses the issue by synchronizing\ningestion across partitions, ingesting records in order of their Kafka\nevent timestamps.  The connector ingests only the records whose\ntimestamps are no later than the earliest of its partitions' latest\ntimestamps, plus the table's `LATENESS`.  A distributed\nconnector does the same across all of its hosts, through the multihost\ncoordinator.  Synchronized input can be slower, because the slowest\npartition sets the pace for all of them.\n\nPitfalls of this solution include:\n\n- Kafka event timestamps are not necessarily monotonically increasing\neven within a single partition.  If timestamps jump backward beyond\nthe lateness, then this can also cause correctness problems.\n\n(This can be avoided by keeping clocks on Kafka producers and brokers\nsynchronized.)\n\n- If an event with a timestamp far in the future is added to a\npartition, that event, and all those that follow it, will never be\nprocessed.\n\n- If one or a few partitions have timestamps far behind the others, only\nthose partitions will be processed until all the old events are\nprocessed.  (This is the flip side of the previous pitfall.)\n\n- One or more empty partitions will prevent any data from being\nprocessed at all, because there is no way to know the timestamp for\nthe first event that will be added to that partition.\n\n- A partition that stops receiving events holds back the events of the\nother partitions that are later than its latest event."
           },
           "topic": {
             "type": "string",

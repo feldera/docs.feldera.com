@@ -13,8 +13,8 @@
 <meta name="color-scheme" content="only light">
 <link rel="icon" href="/img/favicon.ico" sizes="any">
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/css/styles.36b32a61.css">
-<script src="/assets/js/runtime~main.2e26ccd6.js" defer="defer"></script>
-<script src="/assets/js/main.c2d5f568.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.e1b17565.js" defer="defer"></script>
+<script src="/assets/js/main.9035e8ef.js" defer="defer"></script>
 </head>
 <body class="navigation-with-keyboard">
 <svg style="display: none;"><defs>
@@ -98,9 +98,14 @@ memory consumption, since records can be any size.  For a
 connector as a whole: each of the pipeline&#x27;s hosts may queue its
 share of them.</p>
 <p>For an output connector, <code>max_queued_records</code> is the maximum number
-that the endpoint will hold in memory waiting for the output
-endpoint to send them, before the circuit pauses execution until the
-backlog subsides.  Output connectors do not yet honor <code>max_queued_size</code>.</p>
+that the endpoint will queue waiting for the output endpoint to
+send them, before the circuit pauses execution until the
+backlog subsides.  The circuit pauses only when the backlog is in
+two or more batches, so one batch bigger than the limit, such as the
+output of a large transaction, does not pause the circuit while the
+connector writes it.  The connector can then queue up to two such
+batches, the one that it is writing and the next one.  Output
+connectors do not yet honor <code>max_queued_size</code>.</p>
 <p>These values are approximate: the pipeline pauses input or execution
 soon after they are exceeded, but not always instantly.</p>
 <p>By default, <code>max_queued_records</code> is 1,000,000.  If
@@ -158,22 +163,34 @@ pipeline, the connector&#x27;s work is divided among the hosts.  In a
 single-host pipeline, this setting has no effect.  The default is <code>false</code>.</p>
 <p>For an input connector, the connector runs on every host and each host
 reads a different part of its input.  When <code>false</code>, the connector runs on
-one host, which reads all of its input.  Only the
-<a class="" href="/connectors/sources/kafka/#distributed-connectors">Kafka</a>,
-<a class="" href="/connectors/sources/delta/#distributed-connectors">Delta Lake</a>, and
-<a class="" href="/connectors/sources/iceberg/#distributed-connectors">Iceberg</a> input
-connectors support this setting.</p>
+one host, which reads all of its input.</p>
+<p>A distributed input connector that feeds a table with
+<a class="" href="/sql/streaming/#lateness-expressions"><code>LATENESS</code></a> must synchronize
+its hosts, so that a host that reads ahead of the others does not make
+their input late.  Otherwise, the pipeline fails to start.  The Kafka
+connector synchronizes its hosts with
+<a class="" href="/connectors/sources/kafka/#synchronizing-partitions"><code>synchronize_partitions</code></a>,
+and the <a class="" href="/connectors/sources/delta/#distributed-connectors">Delta Lake</a> and
+<a class="" href="/connectors/sources/iceberg/#distributed-connectors">Iceberg</a> connectors
+with <code>timestamp_column</code>.  Synchronized input can be slower than input
+that is not synchronized.</p>
 <p>For an output connector, the connector runs on every host and each host
 writes the part of the output on its own workers.  When <code>false</code>, the
-connector runs on one host, which writes all of its output.  Only the null
-output connector, and the
-<a class="" href="/connectors/sinks/delta/#distributed-connectors">Delta Lake</a> output
-connector with <code>mode</code> set to <code>append</code> and <code>update_mode</code> set to <code>cdc</code>,
-support this setting.  On other output connectors, it has no effect.</p>
-<p>For other input connectors, a pipeline with <code>distributed</code> set to <code>true</code>
-fails to start.</p>
+connector runs on one host, which writes all of its output.</p>
+<p>Only some connectors support this setting.  See
+<a href="#distributed-connectors" class="">Distributed connectors</a>.</p>
 </li>
 </ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="distributed-connectors">Distributed connectors<a href="#distributed-connectors" class="hash-link" aria-label="Direct link to Distributed connectors" title="Direct link to Distributed connectors" translate="no">​</a></h3>
+<p>All connectors work in a multihost pipeline.  By default, a connector runs
+on one host.  The <a href="#distributed" class=""><code>distributed</code></a> attribute divides the work
+of one connector among the hosts.  This table shows the connectors that
+support it:</p>
+<div class="table-scroll-container"><table><thead><tr><th>Connector</th><th>Direction</th><th>Supports <code>distributed</code></th><th>How the hosts divide the work</th></tr></thead><tbody><tr><td><a class="" href="/connectors/sources/kafka/#distributed-connectors">Kafka</a></td><td>Input</td><td>Yes</td><td>Each host reads a subset of the topic&#x27;s partitions.</td></tr><tr><td><a class="" href="/connectors/sources/delta/#distributed-connectors">Delta Lake</a></td><td>Input</td><td>Yes, except in <code>cdc</code> mode</td><td>Each host reads a subset of the snapshot&#x27;s data files.</td></tr><tr><td><a class="" href="/connectors/sources/iceberg/#distributed-connectors">Iceberg</a></td><td>Input</td><td>Yes</td><td>Each host reads a subset of the snapshot&#x27;s data files.</td></tr><tr><td><a class="" href="/connectors/sinks/delta/#distributed-connectors">Delta Lake</a></td><td>Output</td><td>Only with <code>mode: append</code> and <code>update_mode: cdc</code></td><td>Each host writes the files for the output on its own workers. One host commits them.</td></tr><tr><td><a class="" href="/connectors/sinks/kafka/#distributed-connectors">Kafka</a></td><td>Output</td><td>Only with an <code>index</code> and no <code>postprocessor</code></td><td>Each host writes the output on its own workers, divided by the index key.</td></tr><tr><td><a class="" href="/connectors/sinks/null/">Null</a></td><td>Output</td><td>Yes</td><td>Each host discards the output on its own workers.</td></tr><tr><td>All other input connectors</td><td>Input</td><td>No</td><td>The pipeline fails to start.</td></tr><tr><td>All other output connectors</td><td>Output</td><td>No</td><td>The setting has no effect. The connector runs on one host and logs a warning.</td></tr></tbody></table></div>
+<p>Each connector&#x27;s page shows its limits.  For example, a distributed input
+connector does not support <code>synchronize_partitions</code> (Kafka) or
+<code>timestamp_column</code> (Delta Lake, Iceberg).  The pipeline and its multihost
+coordinator must both support distributed connectors.</p>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="soft-deletes">Soft deletes<a href="#soft-deletes" class="hash-link" aria-label="Direct link to Soft deletes" title="Direct link to Soft deletes" translate="no">​</a></h3>
 <p>An input connector normally applies the changes it reads to the table it is
 attached to: an insertion adds a record, a deletion removes it. The table
@@ -301,6 +318,6 @@ for an example of configuring the output buffer.</p>
 <li class=""><a class="" href="/connectors/sources/">Supported source transports</a></li>
 <li class=""><a class="" href="/connectors/sinks/">Supported sinks transports</a></li>
 <li class=""><a href="/python/examples.html#end-to-end-example-with-kafka-sink" target="_blank" rel="noopener noreferrer" class="">End to end example with Kafka using Feldera Python SDK</a></li>
-</ul></div></article><nav class="docusaurus-mt-lg pagination-nav" aria-label="Docs pages"><a class="pagination-nav__link pagination-nav__link--prev" href="/sql/udf/"><div class="pagination-nav__sublabel">Previous</div><div class="pagination-nav__label">User-Defined Functions</div></a><a class="pagination-nav__link pagination-nav__link--next" href="/connectors/unique_keys/"><div class="pagination-nav__sublabel">Next</div><div class="pagination-nav__label">Uniqueness Constraints</div></a></nav></div></div><div class="col col--3"><div class="tableOfContents_bqdL thin-scrollbar theme-doc-toc-desktop"><ul class="table-of-contents table-of-contents__left-border"><li><a href="#basics" class="table-of-contents__link toc-highlight">Basics</a></li><li><a href="#generic-attributes" class="table-of-contents__link toc-highlight">Generic attributes</a><ul><li><a href="#soft-deletes" class="table-of-contents__link toc-highlight">Soft deletes</a></li><li><a href="#configuring-the-output-buffer" class="table-of-contents__link toc-highlight">Configuring the output buffer</a></li></ul></li><li><a href="#additional-resources" class="table-of-contents__link toc-highlight">Additional resources</a></li></ul></div></div></div></div></main></div></div></div><footer class="theme-layout-footer footer"><div class="container container-fluid"><div class="row footer__links"><div class="theme-layout-footer-column col footer__col"><div class="footer__title">Docs</div><ul class="footer__items clean-list"><li class="footer__item"><a class="footer__link-item" href="/get-started/">Get Started</a></li><li class="footer__item"><a class="footer__link-item" href="/tutorials/basics/part1/">Tutorial</a></li><li class="footer__item"><a class="footer__link-item" href="/tutorials/">Guides</a></li><li class="footer__item"><a class="footer__link-item" href="/sql/intro/">SQL Reference</a></li></ul></div><div class="theme-layout-footer-column col footer__col"><div class="footer__title">Community</div><ul class="footer__items clean-list"><li class="footer__item"><a href="https://join.slack.com/t/felderacommunity/shared_invite/zt-3vf3n5dj5-HJuC1DFFY2wE1_AZUyNxqw" target="_blank" rel="noopener noreferrer" class="footer__link-item">Slack<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li><li class="footer__item"><a href="https://discord.com/invite/s6t5n9UzHE" target="_blank" rel="noopener noreferrer" class="footer__link-item">Discord<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li><li class="footer__item"><a href="https://bsky.app/profile/feldera.bsky.social" target="_blank" rel="noopener noreferrer" class="footer__link-item">Bluesky<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li></ul></div><div class="theme-layout-footer-column col footer__col"><div class="footer__title">More</div><ul class="footer__items clean-list"><li class="footer__item"><a href="https://github.com/feldera/feldera" target="_blank" rel="noopener noreferrer" class="footer__link-item">GitHub<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li></ul></div></div><div class="footer__bottom text--center"><div class="footer__copyright">Copyright © 2026 Feldera Inc.</div></div></div></footer></div>
+</ul></div></article><nav class="docusaurus-mt-lg pagination-nav" aria-label="Docs pages"><a class="pagination-nav__link pagination-nav__link--prev" href="/sql/udf/"><div class="pagination-nav__sublabel">Previous</div><div class="pagination-nav__label">User-Defined Functions</div></a><a class="pagination-nav__link pagination-nav__link--next" href="/connectors/unique_keys/"><div class="pagination-nav__sublabel">Next</div><div class="pagination-nav__label">Uniqueness Constraints</div></a></nav></div></div><div class="col col--3"><div class="tableOfContents_bqdL thin-scrollbar theme-doc-toc-desktop"><ul class="table-of-contents table-of-contents__left-border"><li><a href="#basics" class="table-of-contents__link toc-highlight">Basics</a></li><li><a href="#generic-attributes" class="table-of-contents__link toc-highlight">Generic attributes</a><ul><li><a href="#distributed-connectors" class="table-of-contents__link toc-highlight">Distributed connectors</a></li><li><a href="#soft-deletes" class="table-of-contents__link toc-highlight">Soft deletes</a></li><li><a href="#configuring-the-output-buffer" class="table-of-contents__link toc-highlight">Configuring the output buffer</a></li></ul></li><li><a href="#additional-resources" class="table-of-contents__link toc-highlight">Additional resources</a></li></ul></div></div></div></div></main></div></div></div><footer class="theme-layout-footer footer"><div class="container container-fluid"><div class="row footer__links"><div class="theme-layout-footer-column col footer__col"><div class="footer__title">Docs</div><ul class="footer__items clean-list"><li class="footer__item"><a class="footer__link-item" href="/get-started/">Get Started</a></li><li class="footer__item"><a class="footer__link-item" href="/tutorials/basics/part1/">Tutorial</a></li><li class="footer__item"><a class="footer__link-item" href="/tutorials/">Guides</a></li><li class="footer__item"><a class="footer__link-item" href="/sql/intro/">SQL Reference</a></li></ul></div><div class="theme-layout-footer-column col footer__col"><div class="footer__title">Community</div><ul class="footer__items clean-list"><li class="footer__item"><a href="https://join.slack.com/t/felderacommunity/shared_invite/zt-3vf3n5dj5-HJuC1DFFY2wE1_AZUyNxqw" target="_blank" rel="noopener noreferrer" class="footer__link-item">Slack<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li><li class="footer__item"><a href="https://discord.com/invite/s6t5n9UzHE" target="_blank" rel="noopener noreferrer" class="footer__link-item">Discord<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li><li class="footer__item"><a href="https://bsky.app/profile/feldera.bsky.social" target="_blank" rel="noopener noreferrer" class="footer__link-item">Bluesky<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li></ul></div><div class="theme-layout-footer-column col footer__col"><div class="footer__title">More</div><ul class="footer__items clean-list"><li class="footer__item"><a href="https://github.com/feldera/feldera" target="_blank" rel="noopener noreferrer" class="footer__link-item">GitHub<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li></ul></div></div><div class="footer__bottom text--center"><div class="footer__copyright">Copyright © 2026 Feldera Inc.</div></div></div></footer></div>
 </body>
 </html>

@@ -13,8 +13,8 @@
 <meta name="color-scheme" content="only light">
 <link rel="icon" href="/img/favicon.ico" sizes="any">
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/css/styles.36b32a61.css">
-<script src="/assets/js/runtime~main.2e26ccd6.js" defer="defer"></script>
-<script src="/assets/js/main.c2d5f568.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.e1b17565.js" defer="defer"></script>
+<script src="/assets/js/main.9035e8ef.js" defer="defer"></script>
 </head>
 <body class="navigation-with-keyboard">
 <svg style="display: none;"><defs>
@@ -26,7 +26,7 @@ the <code>kafka_input</code> connector.</p>
 <p>The Kafka input connector supports <a class="" href="/pipelines/fault-tolerance/">fault
 tolerance</a>.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="kafka-input-connector-configuration">Kafka Input Connector Configuration<a href="#kafka-input-connector-configuration" class="hash-link" aria-label="Direct link to Kafka Input Connector Configuration" title="Direct link to Kafka Input Connector Configuration" translate="no">​</a></h2>
-<div class="table-scroll-container"><table><thead><tr><th>Property</th><th>Type</th><th>Default</th><th>Description</th></tr></thead><tbody><tr><td><code>topic</code> (required)</td><td>string</td><td></td><td>The Kafka topic to subscribe to.</td></tr><tr><td><code>bootstrap.servers</code> (required)</td><td>string</td><td></td><td>A comma separated list of Kafka brokers to connect to.</td></tr><tr><td><code>start_from</code></td><td>variant</td><td>latest</td><td>The starting point for reading from the topic, one of <code>&quot;earliest&quot;</code>, <code>&quot;latest&quot;</code>, <code>{&quot;offsets&quot;: [1, 2, 3, ...]}</code>, where <code>[1, 2, 3, ...]</code> are particular offsets within each partition in the topic, or <code>{&quot;timestamp&quot;: &lt;timestamp&gt;}</code> where <code>&lt;timestamp&gt;</code> is a Kafka timestamp as an integer number of milliseconds since the epoch.</td></tr><tr><td><a name="partitions"><code>partitions</code></a></td><td>integer list</td><td></td><td><p> The list of Kafka partitions to read from. </p> <p> Only the specified partitions will be consumed. If this field is not set, the connector will consume from all available partitions. </p><p> If <code>start_from</code> is set to <code>offsets</code> and this field is provided, the number of partitions must exactly match the number of offsets, and the order of partitions must correspond to the order of offsets. </p><p> If offsets are provided for all partitions, this field can be omitted. </p></td></tr><tr><td><code>log_level</code></td><td>string</td><td></td><td>The log level for the Kafka client.</td></tr><tr><td><code>group_join_timeout</code></td><td>duration</td><td><code>10s</code></td><td>Maximum time for the endpoint to join the Kafka consumer group during initialization, for example <code>10s</code>. Replaces the deprecated <code>group_join_timeout_secs</code>.</td></tr><tr><td><code>poller_threads</code></td><td>positive integer</td><td>3</td><td>Number of threads used to poll Kafka messages. Setting it to multiple threads can improve performance with small messages. Default is 3. Each partition being read is assigned to one of the threads, so the connector automatically caps the thread count at the partition count.</td></tr><tr><td><code>resume_earliest_if_data_expires</code></td><td>boolean</td><td>false</td><td>See <a href="#tolerating-missing-data-on-resume" class="">Tolerating missing data on resume</a>.</td></tr><tr><td><code>include_headers</code></td><td>boolean</td><td>false</td><td>Whether to include Kafka headers in connector metadata (see <a href="#metadata" class="">Accessing Kafka metadata</a>).</td></tr><tr><td><code>include_topic</code></td><td>boolean</td><td>false</td><td>Whether to include Kafka topic name in connector metadata (see <a href="#metadata" class="">Accessing Kafka metadata</a>).</td></tr><tr><td><code>include_partition</code></td><td>boolean</td><td>false</td><td>Whether to include Kafka partition in connector metadata (see <a href="#metadata" class="">Accessing Kafka metadata</a>).</td></tr><tr><td><code>include_offset</code></td><td>boolean</td><td>false</td><td>Whether to include Kafka offset name in connector metadata (see <a href="#metadata" class="">Accessing Kafka metadata</a>).</td></tr><tr><td><code>include_timestamp</code></td><td>boolean</td><td>false</td><td>Whether to include Kafka timestamp in connector metadata (see <a href="#metadata" class="">Accessing Kafka metadata</a>).</td></tr><tr><td><a name="synchronize_partitions"><code>synchronize_partitions</code></a></td><td>boolean</td><td>false</td><td>Whether to read records in order of Kafka timestamp across partitions (see <a href="#synchronizing-partitions" class="">Synchronizing partitions</a>)</td></tr><tr><td><code>header_filter</code></td><td>filter</td><td></td><td>Drop messages whose Kafka headers do not match a boolean expression of regular expressions (see <a href="#header-filter" class="">Filtering messages by header</a>).</td></tr></tbody></table></div>
+<div class="table-scroll-container"><table><thead><tr><th>Property</th><th>Type</th><th>Default</th><th>Description</th></tr></thead><tbody><tr><td><code>topic</code> (required)</td><td>string</td><td></td><td>The Kafka topic to subscribe to.</td></tr><tr><td><code>bootstrap.servers</code> (required)</td><td>string</td><td></td><td>A comma separated list of Kafka brokers to connect to.</td></tr><tr><td><code>start_from</code></td><td>variant</td><td>latest</td><td>The starting point for reading from the topic, one of <code>&quot;earliest&quot;</code>, <code>&quot;latest&quot;</code>, <code>{&quot;offsets&quot;: [1, 2, 3, ...]}</code>, where <code>[1, 2, 3, ...]</code> are particular offsets within each partition in the topic, or <code>{&quot;timestamp&quot;: &lt;timestamp&gt;}</code> where <code>&lt;timestamp&gt;</code> is a Kafka timestamp as an integer number of milliseconds since the epoch.</td></tr><tr><td><a name="partitions"><code>partitions</code></a></td><td>integer list</td><td></td><td><p> The list of Kafka partitions to read from. </p> <p> Only the specified partitions will be consumed. If this field is not set, the connector will consume from all available partitions. </p><p> If <code>start_from</code> is set to <code>offsets</code> and this field is provided, the number of partitions must exactly match the number of offsets, and the order of partitions must correspond to the order of offsets. </p><p> If offsets are provided for all partitions, this field can be omitted. </p></td></tr><tr><td><code>log_level</code></td><td>string</td><td></td><td>The log level for the Kafka client.</td></tr><tr><td><code>group_join_timeout</code></td><td>duration</td><td><code>10s</code></td><td>Maximum time for the endpoint to join the Kafka consumer group during initialization, for example <code>10s</code>. Replaces the deprecated <code>group_join_timeout_secs</code>.</td></tr><tr><td><code>poller_threads</code></td><td>positive integer</td><td>3</td><td>Number of threads used to poll Kafka messages. Setting it to multiple threads can improve performance with small messages. Default is 3. Each partition being read is assigned to one of the threads, so the connector automatically caps the thread count at the partition count.</td></tr><tr><td><code>resume_earliest_if_data_expires</code></td><td>boolean</td><td>false</td><td>See <a href="#tolerating-missing-data-on-resume" class="">Tolerating missing data on resume</a>.</td></tr><tr><td><code>include_headers</code></td><td>boolean</td><td>false</td><td>Whether to include Kafka headers in connector metadata (see <a href="#metadata" class="">Accessing Kafka metadata</a>).</td></tr><tr><td><code>include_topic</code></td><td>boolean</td><td>false</td><td>Whether to include Kafka topic name in connector metadata (see <a href="#metadata" class="">Accessing Kafka metadata</a>).</td></tr><tr><td><code>include_partition</code></td><td>boolean</td><td>false</td><td>Whether to include Kafka partition in connector metadata (see <a href="#metadata" class="">Accessing Kafka metadata</a>).</td></tr><tr><td><code>include_offset</code></td><td>boolean</td><td>false</td><td>Whether to include Kafka offset name in connector metadata (see <a href="#metadata" class="">Accessing Kafka metadata</a>).</td></tr><tr><td><code>include_timestamp</code></td><td>boolean</td><td>false</td><td>Whether to include Kafka timestamp in connector metadata (see <a href="#metadata" class="">Accessing Kafka metadata</a>).</td></tr><tr><td><a name="synchronize_partitions"><code>synchronize_partitions</code></a></td><td>boolean</td><td>false</td><td>Whether to read records in order of Kafka timestamp across partitions (see <a href="#synchronizing-partitions" class="">Synchronizing partitions</a>)</td></tr><tr><td><code>lateness_unit_ms</code></td><td>integer</td><td></td><td>With <code>synchronize_partitions</code>, the number of milliseconds in one unit of an integer column with <code>LATENESS</code>, so that the connector can use the column&#x27;s <code>LATENESS</code> (see <a href="#synchronizing-partitions" class="">Synchronizing partitions</a>)</td></tr><tr><td><code>header_filter</code></td><td>filter</td><td></td><td>Drop messages whose Kafka headers do not match a boolean expression of regular expressions (see <a href="#header-filter" class="">Filtering messages by header</a>).</td></tr></tbody></table></div>
 <p>The connector passes additional options directly to <a href="https://github.com/confluentinc/librdkafka/blob/master/CONFIGURATION.md" target="_blank" rel="noopener noreferrer" class=""><strong>librdkafka</strong></a>.  Some of the relevant options:</p>
 <ul>
 <li class="">
@@ -294,7 +294,29 @@ forever.</p>
 </ul>
 <p>Set <code>synchronize_partitions</code> to <code>true</code> to address the issue by
 synchronizing ingestion across partitions, ingesting records in order
-of their Kafka event timestamps.</p>
+of their Kafka event timestamps.  The connector keeps track of the
+latest timestamp that it has received in each partition.  A partition
+can still receive records with timestamps from its latest one onward,
+so no record can become late if the connector ingests only the records
+whose timestamps are less than the earliest of these plus the table&#x27;s
+<code>LATENESS</code>.  The connector uses the shortest <code>LATENESS</code> of the table&#x27;s
+<code>TIMESTAMP</code> and <code>DATE</code> columns.  An integer column&#x27;s <code>LATENESS</code> is in the
+column&#x27;s own units, so the connector uses it only if <code>lateness_unit_ms</code>
+gives the number of milliseconds in one unit, for example 1 for a column
+of milliseconds or 1000 for a column of seconds.  If the table has no
+such column, the connector ingests the records whose timestamps are no
+later than the earliest latest timestamp.
+A <a href="#distributed-connectors" class="">distributed connector</a> does the same
+across all of its hosts.</p>
+<p>Synchronized input can be slower than input that is not synchronized,
+because the slowest partition sets the pace for all of them.  A
+distributed connector also waits for the multihost coordinator each
+time that the earliest timestamp moves forward, so it is fastest when
+the table has a column with a <code>LATENESS</code> that the connector uses, as
+described above, and that <code>LATENESS</code> is long compared with the time
+between records.  Without such a column, it ingests about one timestamp
+per step, and each step waits for a round trip to the coordinator, which
+can be very slow.</p>
 <p>Pitfalls of this solution include:</p>
 <ul>
 <li class="">
@@ -303,6 +325,15 @@ even within a single partition.  If timestamps jump backward beyond
 the lateness, then this can also cause correctness problems.</p>
 <p>(This can be avoided by keeping clocks on Kafka producers and brokers
 synchronized.)</p>
+</li>
+<li class="">
+<p>The connector orders records by their Kafka timestamps, but the table
+drops late records by its <code>LATENESS</code> column.  Differences between the
+clocks of producers (or of brokers, with <code>LogAppendTime</code>) therefore add
+to the disorder of the <code>LATENESS</code> column.  To drop no records, make the
+<code>LATENESS</code> larger than the largest clock difference, plus the largest
+delay between the time in the <code>LATENESS</code> column and the time that the
+record is produced.</p>
 </li>
 <li class="">
 <p>If an event with a timestamp far in the future is added to a
@@ -317,14 +348,24 @@ processed.  (This is the flip side of the previous pitfall.)</p>
 <li class="">
 <p>One or more empty partitions will prevent any data from being
 processed at all, because there is no way to know the timestamp for
-the first event that will be added to that partition.</p>
+the first event that will be added to that partition.  This also
+applies to a partition that has not received an event since the
+connector started, for example after a restart from a checkpoint or
+with <code>start_from</code> set to <code>latest</code>, even if it had events before.</p>
 </li>
 <li class="">
-<p>In a topic with <code>N</code> nonempty partitions, at least <code>N - 1</code> events
-will always be left unprocessed (one in each of <code>N - 1</code> partitions),
-because there is no way to know the timestamp for the next event to
-be added to the partition whose events have been completely
-processed.</p>
+<p>An event without a timestamp counts as no later than the events
+before it in its partition.  A partition that has received only events
+without timestamps holds back the events of all the other partitions.</p>
+</li>
+<li class="">
+<p>A partition that stops receiving events holds back the events of the
+other partitions that are later than its latest event.</p>
+</li>
+<li class="">
+<p>With <code>enable.partition.eof</code>, a partition that reaches its end holds
+back nothing from then on.  Events that are added to it later can be
+late.</p>
 </li>
 </ul>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="distributed-connectors">Distributed connectors<a href="#distributed-connectors" class="hash-link" aria-label="Direct link to Distributed connectors" title="Direct link to Distributed connectors" translate="no">​</a></h2>
@@ -365,11 +406,13 @@ sync</a>).</li>
 </ul>
 <p>Limits:</p>
 <ul>
-<li class="">A distributed connector does not support
-<a href="#synchronize_partitions" class=""><code>synchronize_partitions</code></a>, because the
-hosts do not synchronize their partitions with each other.  Thus,
-<a class="" href="/sql/streaming/#lateness-expressions">tables with LATENESS</a> that need synchronized partitions cannot use
-a distributed connector.</li>
+<li class="">A distributed connector that feeds a <a class="" href="/sql/streaming/#lateness-expressions">table with LATENESS</a> must set
+<a href="#synchronize_partitions" class=""><code>synchronize_partitions</code></a>.  Otherwise, a
+host that reads ahead of the others could make their records late,
+so the pipeline refuses to start.  With <code>synchronize_partitions</code>, the
+hosts ingest their partitions in timestamp order together, through
+the multihost coordinator, which can make ingestion slower (see
+<a href="#synchronizing-partitions" class="">Synchronizing partitions</a>).</li>
 <li class="">To change <code>distributed</code> changes the connector&#x27;s configuration.  A
 pipeline that resumes from a checkpoint treats the connector like
 any other connector whose configuration changed.</li>

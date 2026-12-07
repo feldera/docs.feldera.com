@@ -13,8 +13,8 @@
 <meta name="color-scheme" content="only light">
 <link rel="icon" href="/img/favicon.ico" sizes="any">
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/css/styles.36b32a61.css">
-<script src="/assets/js/runtime~main.2e26ccd6.js" defer="defer"></script>
-<script src="/assets/js/main.c2d5f568.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.e1b17565.js" defer="defer"></script>
+<script src="/assets/js/main.9035e8ef.js" defer="defer"></script>
 </head>
 <body class="navigation-with-keyboard">
 <svg style="display: none;"><defs>
@@ -85,6 +85,11 @@ endpoint with the token.  The endpoint returns
 it have been written to all connected data sinks.  It returns <code>&quot;inprogress&quot;</code> otherwise.
 The response also carries <code>step</code>: the number of steps the pipeline completes
 before the token is complete.</p>
+<p>A token is also <code>&quot;complete&quot;</code> when an output connector gave up on some of that
+output, for example after an error that it cannot recover from. The status
+of a token does not report such errors. To find them, check the status of
+each output connector (<code>fatal_error</code> and the error counters) with the
+<a class="" href="/api/get-output-status/">connector status</a> endpoint.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="waiting-for-output-on-an-http-stream">Waiting for output on an HTTP stream<a href="#waiting-for-output-on-an-http-stream" class="hash-link" aria-label="Direct link to Waiting for output on an HTTP stream" title="Direct link to Waiting for output on an HTTP stream" translate="no">​</a></h2>
 <p>For an <a class="" href="/connectors/sinks/http/">HTTP output connector</a>, &quot;written to the
 sink&quot; means that the pipeline has queued the output for the stream that an

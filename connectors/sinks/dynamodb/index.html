@@ -13,8 +13,8 @@
 <meta name="color-scheme" content="only light">
 <link rel="icon" href="/img/favicon.ico" sizes="any">
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/css/styles.36b32a61.css">
-<script src="/assets/js/runtime~main.2e26ccd6.js" defer="defer"></script>
-<script src="/assets/js/main.c2d5f568.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.e1b17565.js" defer="defer"></script>
+<script src="/assets/js/main.9035e8ef.js" defer="defer"></script>
 </head>
 <body class="navigation-with-keyboard">
 <svg style="display: none;"><defs>
@@ -81,6 +81,12 @@ counted as failed.</p>
 <p>Error and health descriptions retain DynamoDB&#x27;s error code, message, request
 ID, and throttling or per-item cancellation reasons. They omit raw HTTP
 responses and item data returned with cancellation reasons.</p>
+<p>In <code>transactional</code> mode, the connector gives each <code>TransactWriteItems</code> request
+a new, random client request token. DynamoDB refuses a request with
+<code>IdempotentParameterMismatchException</code> if a different transaction in the same
+account and region used its token in the last 10 minutes. The connector then
+sends the request again with a new token, as one retry of the <code>max_retries</code>
+budget, and the description of that retry includes the refused token.</p>
 <p>Metrics prefixed <code>dynamodb_output_</code> show the retries: <code>retries_total</code> counts
 each retry as it starts, <code>retrying_chunks</code> is the number of chunks in a retry
 loop right now, <code>throttled_items_total</code> counts items returned as unprocessed,
