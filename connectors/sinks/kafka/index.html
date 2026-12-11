@@ -6,15 +6,14 @@
 <title data-rh="true">Kafka output connector | Feldera Documentation</title><meta data-rh="true" name="viewport" content="width=device-width,initial-scale=1"><meta data-rh="true" name="twitter:card" content="summary_large_image"><meta data-rh="true" property="og:url" content="https://docs.feldera.com/connectors/sinks/kafka/"><meta data-rh="true" property="og:locale" content="en"><meta data-rh="true" name="docusaurus_locale" content="en"><meta data-rh="true" name="docsearch:language" content="en"><meta data-rh="true" name="docusaurus_version" content="current"><meta data-rh="true" name="docusaurus_tag" content="docs-default-current"><meta data-rh="true" name="docsearch:version" content="current"><meta data-rh="true" name="docsearch:docusaurus_tag" content="docs-default-current"><meta data-rh="true" property="og:title" content="Kafka output connector | Feldera Documentation"><meta data-rh="true" name="description" content="Feldera can output a stream of changes to a SQL table or view to a Kafka topic."><meta data-rh="true" property="og:description" content="Feldera can output a stream of changes to a SQL table or view to a Kafka topic."><link data-rh="true" rel="canonical" href="https://docs.feldera.com/connectors/sinks/kafka/"><link data-rh="true" rel="alternate" href="https://docs.feldera.com/connectors/sinks/kafka/" hreflang="en"><link data-rh="true" rel="alternate" href="https://docs.feldera.com/connectors/sinks/kafka/" hreflang="x-default"><link data-rh="true" rel="preconnect" href="https://WX24466N8W-dsn.algolia.net" crossorigin="anonymous"><script data-rh="true" type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Pipelines","item":"https://docs.feldera.com/pipelines/"},{"@type":"ListItem","position":2,"name":"Connectors","item":"https://docs.feldera.com/connectors/"},{"@type":"ListItem","position":3,"name":"Output","item":"https://docs.feldera.com/connectors/sinks/"},{"@type":"ListItem","position":4,"name":"Kafka","item":"https://docs.feldera.com/connectors/sinks/kafka"}]}</script><link rel="search" type="application/opensearchdescription+xml" title="Feldera Documentation" href="/opensearch.xml">
 
 
-
 <link rel="preconnect" href="https://us.i.posthog.com">
 <script>!function(t,e){var o,s,r,a;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,n,p){function c(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(r=t.createElement("script")).type="text/javascript",r.async=!0,r.src=n.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(a=t.getElementsByTagName("script")[0]).parentNode.insertBefore(r,a);var g=e;for(void 0!==p?g=e[p]=[]:p="posthog",g.people=g.people||[],g.toString=function(t){var e="posthog";return"posthog"!==p&&(e+="."+p),t||(e+=" (stub)"),e},g.people.toString=function(){return g.toString(1)+".people (stub)"},o="capture identify alias people.set people.set_once set_config register register_once unregister opt_out_capturing has_opted_out_capturing opt_in_capturing reset isFeatureEnabled onFeatureFlags getFeatureFlag getFeatureFlagPayload reloadFeatureFlags group updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures getActiveMatchingSurveys getSurveys onSessionId".split(" "),s=0;s<o.length;s++)c(g,o[s]);e._i.push([i,n,p])},e.__SV=1)}(document,window.posthog||[]),posthog.init("phc_p6JuLSh7rq4M8WsXvxJsooG9yfWT7GhzddPWnfPjJV3g",{api_host:"https://us.i.posthog.com",id:"default"})</script>
 <script async defer="defer" id="hs-script-loader" src="//js.hs-scripts.com/45801078.js"></script>
 <meta name="color-scheme" content="only light">
 <link rel="icon" href="/img/favicon.ico" sizes="any">
-<link rel="icon" href="/img/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/css/styles.36b32a61.css">
-<script src="/assets/js/runtime~main.e1b17565.js" defer="defer"></script>
-<script src="/assets/js/main.9035e8ef.js" defer="defer"></script>
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/css/styles.cd696ef9.css">
+<script src="/assets/js/runtime~main.417ef1bf.js" defer="defer"></script>
+<script src="/assets/js/main.780f8aa4.js" defer="defer"></script>
 </head>
 <body class="navigation-with-keyboard">
 <svg style="display: none;"><defs>
@@ -29,7 +28,8 @@ reports, and the <a href="#output-metrics" class="">metrics</a> it exports.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="kafka-output-connector-configuration">Kafka Output Connector Configuration<a href="#kafka-output-connector-configuration" class="hash-link" aria-label="Direct link to Kafka Output Connector Configuration" title="Direct link to Kafka Output Connector Configuration" translate="no">​</a></h2>
 <div class="table-scroll-container"><table><thead><tr><th>Property</th><th>Type</th><th>Default</th><th>Description</th></tr></thead><tbody><tr><td><code>topic</code> (required)</td><td>string</td><td></td><td>The Kafka topic to send to.</td></tr><tr><td><code>bootstrap.servers</code> (required)</td><td>string</td><td></td><td>A comma separated list of Kafka brokers to connect to.</td></tr><tr><td><code>headers</code></td><td>array of objects</td><td></td><td>Kafka headers to be added to each message produced by this connector. A header specifies a key and, optionally, a value. The value must be a string or an array of bytes, e.g., <code>[{&quot;key&quot;: &quot;key1&quot;, &quot;value&quot;: &quot;val1&quot;}, {&quot;key&quot;: &quot;key2&quot;, &quot;value&quot;: [1,2,3,4,5]}, {&quot;key&quot;: &quot;key3&quot;}]</code></td></tr><tr><td><code>log_level</code></td><td>string</td><td></td><td>The log level for the Kafka client.</td></tr><tr><td><code>initialization_timeout</code></td><td>duration</td><td><code>60s</code></td><td>Maximum time to wait for the connector to connect to a Kafka broker, for example <code>60s</code>. Replaces the deprecated <code>initialization_timeout_secs</code>.</td></tr><tr><td><code>kafka_service</code></td><td>string</td><td></td><td>If specified, this service is used to provide defaults for the Kafka options.</td></tr><tr><td><code>region</code></td><td>string</td><td></td><td>The AWS region to use while connecting to AWS Managed Streaming for Kafka (MSK).</td></tr><tr><td><code>fault_tolerance</code></td><td>object</td><td></td><td>librdkafka options the connector uses when the pipeline runs with <a class="" href="/pipelines/fault-tolerance/">exactly-once fault tolerance</a>. See <a href="#fault-tolerance-options" class="">Fault tolerance options</a>.</td></tr></tbody></table></div>
 <p>The connector passes additional options directly to <a href="https://github.com/confluentinc/librdkafka/blob/master/CONFIGURATION.md" target="_blank" rel="noopener noreferrer" class=""><strong>librdkafka</strong></a>.
-See <a href="https://github.com/confluentinc/librdkafka/blob/master/CONFIGURATION.md" target="_blank" rel="noopener noreferrer" class="">relevant options for producers</a>.</p>
+See <a href="https://github.com/confluentinc/librdkafka/blob/master/CONFIGURATION.md" target="_blank" rel="noopener noreferrer" class="">relevant options for producers</a>.
+The connector does not accept the options that make librdkafka run a command or load code: <code>sasl.kerberos.kinit.cmd</code>, <code>plugin.library.paths</code>, <code>ssl.engine.location</code>, <code>ssl.engine.id</code>, and <code>ssl.providers</code>. librdkafka puts <code>sasl.kerberos.principal</code> and <code>sasl.kerberos.keytab</code> into its <code>kinit</code> shell command, so the connector limits their values. Neither value can start with <code>-</code>. The principal cannot be empty, and can only contain ASCII letters, digits, and <code>.</code>, <code>_</code>, <code>/</code>, <code>@</code>, <code>-</code>, <code>+</code>, <code>=</code>, <code>:</code>, <code>,</code>. The keytab cannot contain <code>&quot;</code>, <code>$</code>, <code>`</code>, <code>\</code>, <code>%</code>, or a control character.</p>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="fault-tolerance-options">Fault tolerance options<a href="#fault-tolerance-options" class="hash-link" aria-label="Direct link to Fault tolerance options" title="Direct link to Fault tolerance options" translate="no">​</a></h3>
 <p>A pipeline configured for exactly-once
 <a class="" href="/pipelines/fault-tolerance/">fault tolerance</a> writes to Kafka through
@@ -52,7 +52,8 @@ supplies a message key:</p>
 <ul>
 <li class=""><strong>No key</strong> (for example, JSON with <code>insert_delete</code>): the position is the
 message key, and messages are spread across partitions in turn.</li>
-<li class=""><strong>A key</strong> (for example, JSON <code>debezium</code>, or JSON or Avro with <code>key_fields</code>):
+<li class=""><strong>A key</strong> (for example, JSON <code>debezium</code>, JSON <code>insert_delete</code> with an
+<code>index</code>, or JSON or Avro with <code>key_fields</code>):
 the format&#x27;s key is the message key, and the position is in a header named
 <code>__feldera_position</code>, ahead of any other headers. Kafka assigns the
 partition from the key, so all messages with the same key go to the same
@@ -72,6 +73,10 @@ with a value, and then a tombstone. With exactly-once fault tolerance, set
 <code>&quot;tombstones_on_delete&quot;: false</code> in its format configuration. Otherwise the
 connector writes the <code>d</code> events and reports an error for each tombstone. See
 <a class="" href="/formats/json/#the-debezium-format">the Debezium format</a>.</p>
+<p>The JSON <code>insert_delete</code> format with an <code>index</code> writes each deletion as a
+<code>delete</code> event with a value. It writes tombstones only when
+<code>&quot;tombstones_on_delete&quot;</code> is <code>true</code>. See <a class="" href="/formats/json/#output-with-an-index">Output with an
+index</a>.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="delivery-retries-and-backpressure">Delivery, retries, and backpressure<a href="#delivery-retries-and-backpressure" class="hash-link" aria-label="Direct link to Delivery, retries, and backpressure" title="Direct link to Delivery, retries, and backpressure" translate="no">​</a></h2>
 <p>For pipelines without exactly-once fault tolerance, the connector defaults
 <code>message.timeout.ms</code> to <code>0</code>: temporary broker failures are retried without a
@@ -151,19 +156,35 @@ message, is reported once and is not kept.</p>
 <p>The connector reports unhealthy while it retries, aborts, or replays, and
 while a push waits for room in a full producer queue for more than 5 seconds.
 It reports healthy again after the next successful commit.</p>
-<p>A fatal producer error, or a transaction error whose recovery action is unknown,
-is reported as a fatal connector error. One example is a fenced producer.
-Kafka fences a transactional producer when another producer starts with the
-same <code>transactional.id</code> (here the topic name): the broker then refuses all
-further writes from the older producer, so that only one instance can commit.
-The connector stops the pipeline&#x27;s output thread and holds it until the
-pipeline is stopped: it never recreates a fenced producer,
-because that could fence the instance that owns the topic now. A broker can
-also fence a producer after its transaction expires during a long outage;
-that case requires a pipeline restart too. Fix the broker
-or deployment problem and restart the pipeline. On restart the connector reads
-the last committed position from the topic and skips the transactions that
-were already committed.</p>
+<p>A fatal producer error makes the connector do what a pipeline restart does,
+without stopping the pipeline. It retries each of these steps with backoff
+until it succeeds:</p>
+<ol>
+<li class="">It creates a new producer and initializes its transactions. This fences any
+other producer with the same <code>transactional.id</code> (here the topic name) and
+aborts that producer&#x27;s open transaction.</li>
+<li class="">It reads the last committed position from the topic again.</li>
+<li class="">If the topic does not have the open transaction yet, it sends the
+transaction again and commits. If another producer already committed the
+transaction, it skips the transaction, so that the transaction is not
+written twice.</li>
+</ol>
+<p>It reports a connector error for each replacement. The usual fatal error is a
+fenced producer, which has two causes that the client reports with the same
+error. The report uses the transaction&#x27;s age to name the probable cause:</p>
+<div class="table-scroll-container"><table><thead><tr><th>Transaction open for</th><th>Probable cause</th><th>What to do</th></tr></thead><tbody><tr><td><code>transaction.timeout.ms</code> or more</td><td>The broker expired the transaction, for example during an outage.</td><td>Raise <code>transaction.timeout.ms</code> in the producer options, up to the broker&#x27;s <code>transaction.max.timeout.ms</code>.</td></tr><tr><td>Less than <code>transaction.timeout.ms</code></td><td>Another producer started with the same <code>transactional.id</code>.</td><td>Make sure that only one pipeline writes to the topic. See below.</td></tr></tbody></table></div>
+<p>The other producer can be an old instance of the same pipeline that still
+runs, for example after a failover. That is safe: both instances write the
+same output, and each transaction is committed once. If the other producer is
+a different pipeline, the two pipelines keep fencing each other. Each one
+skips the transactions that the other committed, so the topic gets a mix of
+the output of both pipelines. The connector reports this in its errors, but
+it does not stop.</p>
+<p>A transaction error whose recovery action is unknown is reported as a fatal
+connector error. The connector then stops the pipeline&#x27;s output thread and
+holds it until the pipeline is stopped. Fix the problem and restart the
+pipeline. On restart the connector reads the last committed position from the
+topic and skips the transactions that were already committed.</p>
 <p>Commit and abort calls wait at most 10 seconds at a time. Shutdown is checked
 between calls, during retry backoff, and before each record sent during replay.
 The replay spool is retained until commit or connector teardown.</p>

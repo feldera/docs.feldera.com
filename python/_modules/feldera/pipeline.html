@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>feldera.pipeline &mdash; Feldera Python SDK 0.395.0 documentation</title>
+  <title>feldera.pipeline &mdash; Feldera Python SDK 0.396.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=19f00094" />
       <link rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Geist+Mono:wght@400;500;600&display=swap" />
@@ -16,7 +16,7 @@
   
         <script src="../../_static/jquery.js?v=5d32c60e"></script>
         <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-        <script src="../../_static/documentation_options.js?v=00add41e"></script>
+        <script src="../../_static/documentation_options.js?v=92d20af5"></script>
         <script src="../../_static/doctools.js?v=9a2dae69"></script>
         <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../_static/js/theme.js"></script>
@@ -46,7 +46,7 @@
     <nav data-toggle="wy-nav-shift" class="wy-nav-side">
       <div class="wy-side-scroll">
         <div class="wy-side-nav-search" >
-  <p class="fd-side-label">Python SDK · 0.395.0</p>
+  <p class="fd-side-label">Python SDK · 0.396.0</p>
   
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
@@ -874,6 +874,19 @@
 <span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">        Wait for the pipeline to become idle and then returns.</span>
 
+<span class="sd">        .. deprecated::</span>
+<span class="sd">           `wait_for_idle` is deprecated because it is racy. Do not use it</span>
+<span class="sd">           in new code. Replace call sites with a deterministic wait:</span>
+
+<span class="sd">           - :meth:`.Pipeline.input_json` (``wait=True``, the default) or</span>
+<span class="sd">             :meth:`.Pipeline.wait_for_token` for HTTP ingress / a specific</span>
+<span class="sd">             input connector</span>
+<span class="sd">           - :meth:`.Pipeline.execute` with ``wait=True`` for ad-hoc writes</span>
+<span class="sd">           - :meth:`.Pipeline.wait_for_completion` only when every input</span>
+<span class="sd">             connector is bounded and issues end-of-input</span>
+
+<span class="sd">           See https://docs.feldera.com/connectors/completion-tokens/</span>
+
 <span class="sd">        Idle is defined as a sufficiently long interval in which the number of</span>
 <span class="sd">        input and processed records reported by the pipeline do not change, and</span>
 <span class="sd">        they equal each other (thus, all input records present at the pipeline</span>
@@ -894,6 +907,13 @@
 <span class="sd">        :raises RuntimeError: If the metrics are missing or the timeout was</span>
 <span class="sd">            reached.</span>
 <span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+            <span class="s2">&quot;Pipeline.wait_for_idle() is deprecated and racy. Use &quot;</span>
+            <span class="s2">&quot;completion tokens (input_json wait=True, execute wait=True, &quot;</span>
+            <span class="s2">&quot;or wait_for_token) or wait_for_completion for bounded inputs.&quot;</span><span class="p">,</span>
+            <span class="ne">DeprecationWarning</span><span class="p">,</span>
+            <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+        <span class="p">)</span>
         <span class="k">if</span> <span class="n">timeout_s</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">idle_interval_s</span> <span class="o">&gt;</span> <span class="n">timeout_s</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
                 <span class="sa">f</span><span class="s2">&quot;idle interval (</span><span class="si">{</span><span class="n">idle_interval_s</span><span class="si">}</span><span class="s2">s) cannot be larger than&quot;</span>
@@ -1037,6 +1057,7 @@
         <span class="n">timeout_s</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">dismiss_error</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
         <span class="n">reloadable_tables</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">staged_program_version</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">):</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">        .. _start:</span>
@@ -1067,6 +1088,8 @@
 <span class="sd">            `CREATE TABLE T1` and `MyTable` for `CREATE TABLE &quot;MyTable&quot;`.</span>
 <span class="sd">            None by default: ALLOW bootstraps without a check. If no tables are</span>
 <span class="sd">            acceptable to reload, set `reloadable_tables=[]`.</span>
+<span class="sd">        :param staged_program_version: Start with the staged program of this</span>
+<span class="sd">            version instead of the active program: see :meth:`stage`.</span>
 <span class="sd">        :raises RuntimeError: If the pipeline is not in STOPPED state.</span>
 <span class="sd">        :raises TableReloadNotAllowedError: If a modified table is not in</span>
 <span class="sd">            `reloadable_tables`, or the pipeline cannot compute the program</span>
@@ -1085,6 +1108,7 @@
             <span class="n">timeout_s</span><span class="o">=</span><span class="n">timeout_s</span><span class="p">,</span>
             <span class="n">dismiss_error</span><span class="o">=</span><span class="n">dismiss_error</span><span class="p">,</span>
             <span class="n">reloadable_tables</span><span class="o">=</span><span class="n">reloadable_tables</span><span class="p">,</span>
+            <span class="n">staged_program_version</span><span class="o">=</span><span class="n">staged_program_version</span><span class="p">,</span>
         <span class="p">)</span></div>
 
 
@@ -1099,6 +1123,7 @@
         <span class="n">timeout_s</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">dismiss_error</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
         <span class="n">reloadable_tables</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">staged_program_version</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">):</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">        Starts the pipeline in the paused state.</span>
@@ -1116,6 +1141,8 @@
 <span class="sd">            set False to make it fail in that case. True by default.</span>
 <span class="sd">        :param reloadable_tables: Tables that bootstrapping may reload. See</span>
 <span class="sd">            :meth:`start`.</span>
+<span class="sd">        :param staged_program_version: Start with the staged program of this</span>
+<span class="sd">            version instead of the active program: see :meth:`stage`.</span>
 <span class="sd">        &quot;&quot;&quot;</span>
 
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">client</span><span class="o">.</span><span class="n">start_pipeline_as_paused</span><span class="p">(</span>
@@ -1127,6 +1154,7 @@
             <span class="n">timeout_s</span><span class="o">=</span><span class="n">timeout_s</span><span class="p">,</span>
             <span class="n">dismiss_error</span><span class="o">=</span><span class="n">dismiss_error</span><span class="p">,</span>
             <span class="n">reloadable_tables</span><span class="o">=</span><span class="n">reloadable_tables</span><span class="p">,</span>
+            <span class="n">staged_program_version</span><span class="o">=</span><span class="n">staged_program_version</span><span class="p">,</span>
         <span class="p">)</span></div>
 
 
@@ -1141,6 +1169,7 @@
         <span class="n">timeout_s</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">dismiss_error</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
         <span class="n">reloadable_tables</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">staged_program_version</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">):</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">        Starts the pipeline in the standby state.</span>
@@ -1158,6 +1187,8 @@
 <span class="sd">            set False to make it fail in that case. True by default.</span>
 <span class="sd">        :param reloadable_tables: Tables that bootstrapping may reload. See</span>
 <span class="sd">            :meth:`start`.</span>
+<span class="sd">        :param staged_program_version: Start with the staged program of this</span>
+<span class="sd">            version instead of the active program: see :meth:`stage`.</span>
 <span class="sd">        &quot;&quot;&quot;</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">client</span><span class="o">.</span><span class="n">start_pipeline_as_standby</span><span class="p">(</span>
@@ -1169,6 +1200,7 @@
             <span class="n">timeout_s</span><span class="o">=</span><span class="n">timeout_s</span><span class="p">,</span>
             <span class="n">dismiss_error</span><span class="o">=</span><span class="n">dismiss_error</span><span class="p">,</span>
             <span class="n">reloadable_tables</span><span class="o">=</span><span class="n">reloadable_tables</span><span class="p">,</span>
+            <span class="n">staged_program_version</span><span class="o">=</span><span class="n">staged_program_version</span><span class="p">,</span>
         <span class="p">)</span></div>
 
 
@@ -2182,6 +2214,86 @@
             <span class="n">description</span><span class="o">=</span><span class="n">description</span><span class="p">,</span>
             <span class="n">tags</span><span class="o">=</span><span class="n">tags</span><span class="p">,</span>
         <span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="Pipeline.stage">
+<a class="viewcode-back" href="../../feldera.html#feldera.pipeline.Pipeline.stage">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">stage</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">sql</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">udf_rust</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">udf_toml</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">program_config</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">wait</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+        <span class="n">timeout_s</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Stage a program that replaces the active program at the next start.</span>
+
+<span class="sd">        The staged program compiles while the pipeline continues to run the</span>
+<span class="sd">        active program. To make it active, stop the pipeline and give the</span>
+<span class="sd">        returned version to :meth:`start` as ``staged_program_version``. The</span>
+<span class="sd">        start then does not compile. Requires the unstable feature</span>
+<span class="sd">        ``staged_program``.</span>
+
+<span class="sd">        Only the provided attributes change. The others keep their staged</span>
+<span class="sd">        value, or their active value if no program is staged.</span>
+
+<span class="sd">        :param sql: The SQL code of the program.</span>
+<span class="sd">        :param udf_rust: The Rust code of the user-defined functions.</span>
+<span class="sd">        :param udf_toml: The Rust dependencies of the user-defined functions,</span>
+<span class="sd">            in ``Cargo.toml`` format.</span>
+<span class="sd">        :param program_config: The compilation configuration of the program.</span>
+<span class="sd">        :param wait: Set True to wait until the staged program compiles. True</span>
+<span class="sd">            by default.</span>
+<span class="sd">        :param timeout_s: The maximum time in seconds to wait for the</span>
+<span class="sd">            compilation. ``None`` waits without a limit.</span>
+<span class="sd">        :return: The version of the staged program, or ``None`` if the program</span>
+<span class="sd">            is the same as the active program. Then the pipeline has no staged</span>
+<span class="sd">            program.</span>
+<span class="sd">        :raises RuntimeError: If ``wait`` is True and the staged program fails</span>
+<span class="sd">            to compile, or a different program replaces it during the wait.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+
+        <span class="n">staged</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">client</span><span class="o">.</span><span class="n">stage_program</span><span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
+            <span class="n">sql</span><span class="o">=</span><span class="n">sql</span><span class="p">,</span>
+            <span class="n">udf_rust</span><span class="o">=</span><span class="n">udf_rust</span><span class="p">,</span>
+            <span class="n">udf_toml</span><span class="o">=</span><span class="n">udf_toml</span><span class="p">,</span>
+            <span class="n">program_config</span><span class="o">=</span><span class="n">program_config</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="k">if</span> <span class="n">staged</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">None</span>
+        <span class="k">if</span> <span class="n">wait</span><span class="p">:</span>
+            <span class="n">staged</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">client</span><span class="o">.</span><span class="n">wait_for_staged_program</span><span class="p">(</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">timeout_s</span><span class="p">,</span> <span class="n">expected</span><span class="o">=</span><span class="n">staged</span>
+            <span class="p">)</span>
+        <span class="k">return</span> <span class="n">staged</span><span class="p">[</span><span class="s2">&quot;program_version&quot;</span><span class="p">]</span></div>
+
+
+<div class="viewcode-block" id="Pipeline.staged_program">
+<a class="viewcode-back" href="../../feldera.html#feldera.pipeline.Pipeline.staged_program">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">staged_program</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">dict</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Return the staged program of the pipeline, or ``None`` if no program is</span>
+<span class="sd">        staged. See :meth:`stage`.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">refresh</span><span class="p">(</span><span class="n">PipelineFieldSelector</span><span class="o">.</span><span class="n">ALL</span><span class="p">)</span>
+        <span class="k">return</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_inner</span><span class="p">,</span> <span class="s2">&quot;staged_program&quot;</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="Pipeline.discard_staged_program">
+<a class="viewcode-back" href="../../feldera.html#feldera.pipeline.Pipeline.discard_staged_program">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">discard_staged_program</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Delete the staged program of the pipeline. The active program does not</span>
+<span class="sd">        change.</span>
+
+<span class="sd">        :raises FelderaAPIError: If the pipeline has no staged program.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">client</span><span class="o">.</span><span class="n">discard_staged_program</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="Pipeline.update_runtime">

@@ -6,15 +6,14 @@
 <title data-rh="true">Ad-hoc SQL Queries | Feldera Documentation</title><meta data-rh="true" name="viewport" content="width=device-width,initial-scale=1"><meta data-rh="true" name="twitter:card" content="summary_large_image"><meta data-rh="true" property="og:url" content="https://docs.feldera.com/sql/ad-hoc/"><meta data-rh="true" property="og:locale" content="en"><meta data-rh="true" name="docusaurus_locale" content="en"><meta data-rh="true" name="docsearch:language" content="en"><meta data-rh="true" name="docusaurus_version" content="current"><meta data-rh="true" name="docusaurus_tag" content="docs-default-current"><meta data-rh="true" name="docsearch:version" content="current"><meta data-rh="true" name="docsearch:docusaurus_tag" content="docs-default-current"><meta data-rh="true" property="og:title" content="Ad-hoc SQL Queries | Feldera Documentation"><meta data-rh="true" name="description" content="You can run ad-hoc SQL queries on a running or paused pipeline. Unlike Feldera SQL programs that define pipelines and"><meta data-rh="true" property="og:description" content="You can run ad-hoc SQL queries on a running or paused pipeline. Unlike Feldera SQL programs that define pipelines and"><link data-rh="true" rel="canonical" href="https://docs.feldera.com/sql/ad-hoc/"><link data-rh="true" rel="alternate" href="https://docs.feldera.com/sql/ad-hoc/" hreflang="en"><link data-rh="true" rel="alternate" href="https://docs.feldera.com/sql/ad-hoc/" hreflang="x-default"><link data-rh="true" rel="preconnect" href="https://WX24466N8W-dsn.algolia.net" crossorigin="anonymous"><script data-rh="true" type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Pipelines","item":"https://docs.feldera.com/pipelines/"},{"@type":"ListItem","position":2,"name":"Feldera SQL","item":"https://docs.feldera.com/sql/"},{"@type":"ListItem","position":3,"name":"Ad-hoc SQL Queries","item":"https://docs.feldera.com/sql/ad-hoc"}]}</script><link rel="search" type="application/opensearchdescription+xml" title="Feldera Documentation" href="/opensearch.xml">
 
 
-
 <link rel="preconnect" href="https://us.i.posthog.com">
 <script>!function(t,e){var o,s,r,a;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,n,p){function c(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(r=t.createElement("script")).type="text/javascript",r.async=!0,r.src=n.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(a=t.getElementsByTagName("script")[0]).parentNode.insertBefore(r,a);var g=e;for(void 0!==p?g=e[p]=[]:p="posthog",g.people=g.people||[],g.toString=function(t){var e="posthog";return"posthog"!==p&&(e+="."+p),t||(e+=" (stub)"),e},g.people.toString=function(){return g.toString(1)+".people (stub)"},o="capture identify alias people.set people.set_once set_config register register_once unregister opt_out_capturing has_opted_out_capturing opt_in_capturing reset isFeatureEnabled onFeatureFlags getFeatureFlag getFeatureFlagPayload reloadFeatureFlags group updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures getActiveMatchingSurveys getSurveys onSessionId".split(" "),s=0;s<o.length;s++)c(g,o[s]);e._i.push([i,n,p])},e.__SV=1)}(document,window.posthog||[]),posthog.init("phc_p6JuLSh7rq4M8WsXvxJsooG9yfWT7GhzddPWnfPjJV3g",{api_host:"https://us.i.posthog.com",id:"default"})</script>
 <script async defer="defer" id="hs-script-loader" src="//js.hs-scripts.com/45801078.js"></script>
 <meta name="color-scheme" content="only light">
 <link rel="icon" href="/img/favicon.ico" sizes="any">
-<link rel="icon" href="/img/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/css/styles.36b32a61.css">
-<script src="/assets/js/runtime~main.e1b17565.js" defer="defer"></script>
-<script src="/assets/js/main.9035e8ef.js" defer="defer"></script>
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/css/styles.cd696ef9.css">
+<script src="/assets/js/runtime~main.417ef1bf.js" defer="defer"></script>
+<script src="/assets/js/main.780f8aa4.js" defer="defer"></script>
 </head>
 <body class="navigation-with-keyboard">
 <svg style="display: none;"><defs>
@@ -81,7 +80,7 @@ Saves the output of this query to the parquet file.</li>
 <p>For <code>INSERT</code> queries it is recommended to use the <a href="/python/feldera.html#feldera.pipeline.Pipeline.execute" target="_blank" rel="noopener noreferrer" class="">execute</a> method:</p>
 <div class="language-py codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#E9E6DF;--prism-background-color:#0F100E"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-py codeBlock_bY9V thin-scrollbar" style="color:#E9E6DF;background-color:#0F100E"><code class="codeBlockLines_e6Vv"><span class="token-line" style="color:#E9E6DF"><span class="token plain">pipeline</span><span class="token punctuation" style="color:#E9E6DF">.</span><span class="token plain">execute</span><span class="token punctuation" style="color:#E9E6DF">(</span><span class="token string" style="color:#C4C49A">&quot;INSERT INTO tbl VALUES(1, 2, 3);&quot;</span><span class="token punctuation" style="color:#E9E6DF">)</span><br></span></code></pre></div></div>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="rest-api">REST API<a href="#rest-api" class="hash-link" aria-label="Direct link to REST API" title="Direct link to REST API" translate="no">​</a></h3>
-<p>Consult the <a class="" href="/api/execute-ad-hoc-sql/">query endpoint</a> reference to run ad-hoc queries directly through the API.</p>
+<p>Consult the <a class="" href="/api/#operation/pipeline_adhoc_sql">query endpoint</a> reference to run ad-hoc queries directly through the API.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="architecture">Architecture<a href="#architecture" class="hash-link" aria-label="Direct link to Architecture" title="Direct link to Architecture" translate="no">​</a></h2>
 <p>Ad-hoc queries are evaluated using the Apache Datafusion SQL engine against a consistent snapshot of the pipeline&#x27;s
 tables and views. This is achieved using a form of <a href="https://en.wikipedia.org/wiki/Multiversion_concurrency_control" target="_blank" rel="noopener noreferrer" class="">Multiversion concurrency control</a>.
@@ -118,7 +117,7 @@ the rows.</p>
 </li>
 <li class="">
 <p><strong>REST API:</strong> when the <code>INSERT</code> returns, read
-the <code>global_metrics</code> of <a class="" href="/api/get-pipeline-stats/"><code>/stats</code></a> and calculate
+the <code>global_metrics</code> of <a class="" href="/api/#operation/get_pipeline_stats"><code>/stats</code></a> and calculate
 <code>total_input_records - buffered_input_records</code>. Then read <code>/stats</code>
 again until <code>total_completed_records</code> is equal to or more than this
 value. This is what the Python SDK does. The value includes the rows
@@ -128,7 +127,7 @@ much data.</p>
 <li class="">
 <p><strong>Ingress endpoint:</strong> if you can send the rows in a data format
 instead of SQL, write them with the
-<a class="" href="/api/insert-data/">ingress endpoint</a> and wait until its
+<a class="" href="/api/#operation/http_input">ingress endpoint</a> and wait until its
 <a class="" href="/connectors/completion-tokens/">completion token</a> is complete. The
 token includes only the rows of that endpoint. An ad-hoc <code>INSERT</code>
 does not supply a completion token.</p>

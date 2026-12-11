@@ -6,15 +6,14 @@
 <title data-rh="true">Changelog | Feldera Documentation</title><meta data-rh="true" name="viewport" content="width=device-width,initial-scale=1"><meta data-rh="true" name="twitter:card" content="summary_large_image"><meta data-rh="true" property="og:url" content="https://docs.feldera.com/changelog/"><meta data-rh="true" property="og:locale" content="en"><meta data-rh="true" name="docusaurus_locale" content="en"><meta data-rh="true" name="docsearch:language" content="en"><meta data-rh="true" name="docusaurus_version" content="current"><meta data-rh="true" name="docusaurus_tag" content="docs-default-current"><meta data-rh="true" name="docsearch:version" content="current"><meta data-rh="true" name="docsearch:docusaurus_tag" content="docs-default-current"><meta data-rh="true" property="og:title" content="Changelog | Feldera Documentation"><meta data-rh="true" name="description" content="Release notes for the Open"><meta data-rh="true" property="og:description" content="Release notes for the Open"><link data-rh="true" rel="canonical" href="https://docs.feldera.com/changelog/"><link data-rh="true" rel="alternate" href="https://docs.feldera.com/changelog/" hreflang="en"><link data-rh="true" rel="alternate" href="https://docs.feldera.com/changelog/" hreflang="x-default"><link data-rh="true" rel="preconnect" href="https://WX24466N8W-dsn.algolia.net" crossorigin="anonymous"><script data-rh="true" type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Changelog","item":"https://docs.feldera.com/changelog"}]}</script><link rel="search" type="application/opensearchdescription+xml" title="Feldera Documentation" href="/opensearch.xml">
 
 
-
 <link rel="preconnect" href="https://us.i.posthog.com">
 <script>!function(t,e){var o,s,r,a;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,n,p){function c(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(r=t.createElement("script")).type="text/javascript",r.async=!0,r.src=n.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(a=t.getElementsByTagName("script")[0]).parentNode.insertBefore(r,a);var g=e;for(void 0!==p?g=e[p]=[]:p="posthog",g.people=g.people||[],g.toString=function(t){var e="posthog";return"posthog"!==p&&(e+="."+p),t||(e+=" (stub)"),e},g.people.toString=function(){return g.toString(1)+".people (stub)"},o="capture identify alias people.set people.set_once set_config register register_once unregister opt_out_capturing has_opted_out_capturing opt_in_capturing reset isFeatureEnabled onFeatureFlags getFeatureFlag getFeatureFlagPayload reloadFeatureFlags group updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures getActiveMatchingSurveys getSurveys onSessionId".split(" "),s=0;s<o.length;s++)c(g,o[s]);e._i.push([i,n,p])},e.__SV=1)}(document,window.posthog||[]),posthog.init("phc_p6JuLSh7rq4M8WsXvxJsooG9yfWT7GhzddPWnfPjJV3g",{api_host:"https://us.i.posthog.com",id:"default"})</script>
 <script async defer="defer" id="hs-script-loader" src="//js.hs-scripts.com/45801078.js"></script>
 <meta name="color-scheme" content="only light">
 <link rel="icon" href="/img/favicon.ico" sizes="any">
-<link rel="icon" href="/img/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/css/styles.36b32a61.css">
-<script src="/assets/js/runtime~main.e1b17565.js" defer="defer"></script>
-<script src="/assets/js/main.9035e8ef.js" defer="defer"></script>
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/css/styles.cd696ef9.css">
+<script src="/assets/js/runtime~main.417ef1bf.js" defer="defer"></script>
+<script src="/assets/js/main.780f8aa4.js" defer="defer"></script>
 </head>
 <body class="navigation-with-keyboard">
 <svg style="display: none;"><defs>
@@ -24,6 +23,298 @@
 <p><a href="https://github.com/feldera/feldera/releases/" target="_blank" rel="noopener noreferrer" class="">Release notes</a> for the Open
 Source edition can be found on github.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="unreleased">Unreleased<a href="#unreleased" class="hash-link" aria-label="Direct link to Unreleased" title="Direct link to Unreleased" translate="no">​</a></h2>
+<ul>
+<li class="">
+<p>Behavior change (SQL): SQL <code>NULL</code> values and <code>VARIANT</code> values now
+convert consistently (see <a class="" href="/sql/json/#the-variant-type">the <code>VARIANT</code> type</a>).
+Before, some conversions produced a <code>VARIANT</code> value that was neither
+<code>NULL</code> nor <code>VARIANTNULL()</code>: <code>IS NULL</code> was false, the value was not equal
+to <code>VARIANTNULL()</code>, and <code>TYPEOF</code> returned <code>&#x27;NULL&#x27;</code> for it.  These
+conversions now produce <code>NULL</code>:</p>
+<ul>
+<li class="">A <code>NULL</code> value cast to <code>VARIANT</code>.</li>
+<li class="">A <code>NULL</code> element of an array, or a <code>NULL</code> value of an object, read from
+a <code>VARIANT</code>: <code>CAST(ARRAY[x] AS VARIANT)[1]</code> is <code>NULL</code> when <code>x</code> is
+<code>NULL</code>.  This applies to indexing, to a cast of a <code>VARIANT</code> to an
+<code>ARRAY</code>, a <code>MAP</code>, or a user-defined type, and to the value argument of
+the lambdas of <code>VARIANT_FILTER</code>, <code>VARIANT_MAP</code>, <code>VARIANT_DEEP_FILTER</code>
+and <code>VARIANT_DEEP_MAP</code>.</li>
+</ul>
+<p>Two other conversions change:</p>
+<ul>
+<li class="">A <code>NULL</code> value of a user-defined type inside an <code>ARRAY</code> or a <code>MAP</code>
+stays <code>NULL</code> when the <code>ARRAY</code> or <code>MAP</code> is cast to <code>VARIANT</code>.  Before,
+it converted to an object whose fields are all <code>null</code>.  A value whose
+fields are all <code>NULL</code> still converts to such an object.</li>
+<li class="">A <code>VARIANT</code> that does not store a <code>MAP</code>, such as <code>VARIANTNULL()</code> or a
+number, is <code>NULL</code> when cast to a <code>ROW</code> type or a user-defined type.
+Before, it converted to a value whose fields are all <code>NULL</code>.</li>
+</ul>
+<p>The results of <code>TO_JSON</code> change with these values:
+<code>TO_JSON(CAST(x AS VARIANT))</code> is now <code>NULL</code> when <code>x</code> is <code>NULL</code>; before,
+it was the string <code>null</code>.  <code>TO_JSON(VARIANTNULL())</code> is still the string
+<code>null</code>, and a <code>NULL</code> element of an array, or a <code>NULL</code> value of an object,
+is still <code>null</code> in the string that <code>TO_JSON</code> returns.</p>
+</li>
+<li class="">
+<p>Enterprise (Kubernetes): with the Helm value <code>pipeline.binaryCache: s3</code>, a
+pipeline pod keeps a copy of its binary and program info in <code>binary-cache/</code>
+of the pipeline&#x27;s S3 <a class="" href="/pipelines/checkpoint-sync/">checkpoint sync</a> bucket.
+A recreated pod, for example after a node drain, then starts while the
+compiler server is down.  The default, <code>none</code>, keeps the current behavior.
+See the <a class="" href="/get-started/enterprise/helm-chart-reference/">Helm chart reference</a>.</p>
+</li>
+<li class="">
+<p>Unstable feature <code>staged_program</code>: a new program can compile while the
+pipeline runs its active program, and the next start uses it without a
+compilation.  Use <code>PATCH /v0/pipelines/{name}/staged</code> and
+<code>/start?staged_program_version=N</code>, <code>Pipeline.stage()</code> in the Python SDK, or
+<code>fda program stage</code>.  See
+<a class="" href="/pipelines/modifying/#compiling-a-new-program-before-the-restart">Compiling a new program before the restart</a>.</p>
+</li>
+<li class="">
+<p>Connectors: the DynamoDB output connector has a new gauge,
+<code>dynamodb_output_workers_waiting_for_slot</code>, the number of worker threads
+that wait for a write slot right now.  The existing
+<code>dynamodb_output_semaphore_wait_microseconds</code> histogram records a wait only
+when it ends, so a wait behind a chunk that retries without end did not show.
+See <a class="" href="/connectors/sinks/dynamodb/#retries-and-health">Retries and health</a>.</p>
+</li>
+<li class="">
+<p>Incompatible change (SQL): <code>GEOGRAPHY</code> is now the name of a built-in type,
+which Feldera does not support yet.  To use a user-defined type named
+<code>geography</code>, write its name in quotes, as in <code>c &quot;geography&quot;</code>.  Before,
+<code>c geography</code> was accepted.  Tables and columns named <code>geography</code> are
+unchanged.</p>
+</li>
+<li class="">
+<p>Behavior change (Kafka output connector): when the pipeline uses the
+<code>exactly_once</code> fault tolerance model, the pipeline now ignores
+<a class="" href="/connectors/#configuring-the-output-buffer"><code>enable_output_buffer</code></a> on a
+<code>kafka_output</code> connector and logs a warning. Before, a restart could cause
+the sink to get duplicate records and lose deletes
+(<a href="https://github.com/feldera/feldera/issues/8145" target="_blank" rel="noopener noreferrer" class="">#8145</a>). Thus, the
+connector now writes one Kafka transaction for each step that has output,
+which can increase the transaction and message rate.</p>
+</li>
+<li class="">
+<p>Connectors: the Redis output connector supports TLS.  Use the <code>rediss://</code>
+scheme in <code>connection_string</code>.  The TLS options of the Postgres connectors,
+such as <code>ssl_ca_pem</code> and <code>ssl_client_key</code>, set a private CA and a client
+certificate.  See <a class="" href="/connectors/sinks/redis/#tls">TLS</a>.</p>
+</li>
+<li class="">
+<p>Deprecation (SQL): <code>NULL</code> map keys are deprecated.  A <code>MAP</code> constructor
+such as <code>MAP[k, v]</code>, or a <code>MAP(sub-query)</code>, still creates a map with a
+<code>NULL</code> key when the key is <code>NULL</code>, but the pipeline now logs an error
+the first time this happens.  A future release will report a runtime
+error instead.  To avoid <code>NULL</code> keys, replace them, for example with
+<code>COALESCE(k, &#x27;&#x27;)</code>, or remove the rows with <code>WHERE k IS NOT NULL</code>.  See
+<a class="" href="/sql/map/#null-map-keys">NULL map keys</a>.</p>
+</li>
+<li class="">
+<p>Connectors: each error in the connector status now has a <code>fatal</code> flag.  The
+flag stays after the pipeline resumes from a checkpoint.  For errors from
+older checkpoints without this flag, the status reports <code>fatal: false</code>.
+<code>fatal_error</code> shows the first fatal error of the current run only, as before.</p>
+</li>
+<li class="">
+<p>Incompatible change: <code>GET /v0/pipelines/{name}/samply_profile?latest=true</code>
+returns 204 No Content without a <code>Retry-After</code> header when no Samply
+profile was collected. Before, it returned 400 with <code>NoSamplyProfile</code>.
+Without <code>latest</code>, the response is unchanged.</p>
+</li>
+<li class="">
+<p>Connectors: the teardown of a pipeline no longer waits for a PostgreSQL
+output connector whose server or connection pooler does not answer.  This
+is the teardown inside the pipeline process: after a suspend, or after a
+fatal error of the circuit.  A forced stop was not affected, because it
+ends the pipeline process.  A graceful stop of a pipeline with checkpoints
+first makes a checkpoint, which still waits for the output of the
+connector, so it can stay in <code>Suspending</code>; use <code>/stop?force=true</code> in that
+case.  A writer thread that sees the stop before it sends <code>COMMIT</code> rolls
+back its part of the batch.</p>
+</li>
+<li class="">
+<p>Connectors: the Avro input format refuses a schema with a recursive type (a
+named type that contains itself) or a <code>fixed</code> type larger than 512 MiB, also
+in fields that the table does not use.  Before, a message for such a schema
+could stop the pipeline.</p>
+</li>
+<li class="">
+<p>Connectors: the S3 input connector counts its records in the order in
+which it queues them.  Before, with more than one object read at a time, a
+completion token could report <code>complete</code> while records that were counted
+when the token was issued were still waiting to be processed.</p>
+</li>
+<li class="">
+<p>Connectors: when a PostgreSQL output writer thread cannot encode a row, it
+reports an error. It writes no rows from its part of the batch in the
+transaction whose encode failed. The other writer threads commit their parts.
+If the thread lost the reply to an earlier commit, that transaction may
+already have written rows. Before, the thread that had the row could write
+some of its rows in the failed batch or in the next batch.</p>
+</li>
+<li class="">
+<p>Connectors: the Kafka input and output connectors no longer accept the
+librdkafka options that run a command or load code in the pipeline:
+<code>sasl.kerberos.kinit.cmd</code>, <code>plugin.library.paths</code>, <code>ssl.engine.location</code>,
+<code>ssl.engine.id</code>, and <code>ssl.providers</code>.  A connector that sets one of them
+fails with an error that names the option.  Because librdkafka puts
+<code>sasl.kerberos.principal</code> and <code>sasl.kerberos.keytab</code> into its <code>kinit</code> shell
+command, their values cannot start with <code>-</code>, the principal can only contain
+ASCII letters, digits, and <code>.</code>, <code>_</code>, <code>/</code>, <code>@</code>, <code>-</code>, <code>+</code>, <code>=</code>, <code>:</code>, <code>,</code>, and
+the keytab cannot contain <code>&quot;</code>, <code>$</code>, <code>`</code>, <code>\</code>, <code>%</code>, or a control
+character.</p>
+</li>
+<li class="">
+<p>Connectors: an output connector with an output buffer no longer moves its
+processed counts back when a step of an open transaction follows its
+initial snapshot, or is the first step that it sees.  Before, completion
+tokens could wait until the next commit.</p>
+</li>
+<li class="">
+<p>The PostgreSQL output connector has a new option, <code>max_retries</code>. By
+default, the connector now writes a batch again until it succeeds, for each
+failure that can go away, and reports itself as unhealthy in the meantime.
+Before, it dropped the batch after 10 attempts. This includes a login that
+the server rejects after the pipeline started, for example after a password
+change: the connector now waits for access, where before it dropped each
+batch. The connector also reports itself as unhealthy when a database call
+has no answer and no error for 30 seconds. A failure that comes back each
+time now stops the output of the connector until the cause is corrected.
+Examples are a role that is configured as read-only, and one row that a
+trigger or an extension rejects with an internal error (<code>XX000</code>). The
+output buffer of the connector then fills, and the whole pipeline stops
+taking input, so its other output connectors stop too. No checkpoint
+completes in the meantime, and a suspend of the pipeline waits. Set
+<code>max_retries</code> to <code>9</code> to drop a batch after 10 attempts, as before. See
+<a class="" href="/connectors/sinks/postgresql/#connection-loss-and-connection-poolers">connection loss and connection
+poolers</a>.</p>
+</li>
+<li class="">
+<p>Connectors: the writer threads of the PostgreSQL output connector no
+longer wait for each other while they hold a transaction.  Each thread
+commits its part of a batch when it is done.  Before, a pool of a
+connection pooler that was smaller than the number of threads stopped each
+batch until the pooler timeout, and a row lock between two threads (from a
+trigger, a foreign key or a second unique index) hung the batch.  A reader
+can now see a part of a batch for longer.</p>
+</li>
+<li class="">
+<p>Connectors: the metric <code>batch_records_written</code> of the PostgreSQL output
+connector no longer keeps the records of an attempt that failed, when the
+connector writes a batch again.</p>
+</li>
+<li class="">
+<p>Checkpoint sync now removes old checkpoints of multihost pipelines from the
+bucket, with the same retention settings as for a single-host pipeline.
+Before, the checkpoints of a multihost pipeline stayed in the bucket
+forever. Each host keeps its part of the newest checkpoint that all hosts
+published, because a restore uses that checkpoint.</p>
+</li>
+<li class="">
+<p>Behavior change (Delta Lake input connector): a Spark <code>INT96</code> timestamp
+before the year 1677 or after the year 2262 now reads as its real value
+in every mode.  Before, a value such as 9999-12-31 read as a date in
+1816.  A row that a pipeline ingested before the upgrade keeps the old
+value, so a later delete of that row in the Delta table does not match
+it.  To correct such rows, ingest the table again from the start.</p>
+</li>
+<li class="">
+<p>Delta Lake input connector: the error for a table whose commits a catalog
+manages (the <code>catalogManaged</code> table feature) now names the feature.  The
+connector cannot open such a table through a storage location.</p>
+</li>
+<li class="">
+<p>Behavior change (Delta Lake output connector): a commit to a table on a
+local file system now syncs the commit to disk, so that the commit
+survives a crash.  Each such commit takes longer: in a test, one commit
+took 18 ms instead of 8.5 ms, and a write of 4 million rows in 250 commits
+took about 5% longer.  Commits to object stores, such as S3, do not
+change.</p>
+</li>
+<li class="">
+<p>Delta Lake output connector: the connector now writes to a table that
+uses the <code>inCommitTimestamp</code>, <code>domainMetadata</code> or <code>vacuumProtocolCheck</code>
+table feature.  Before, it refused such a table.</p>
+</li>
+<li class="">
+<p>Delta Lake output connector: a table that enables the
+<code>checkpointProtection</code> writer feature now fails at start, with an error
+that names the feature.  Before, the first commit failed with a less
+clear error.  See <a class="" href="/connectors/sinks/delta/">Delta Lake output connector</a>.</p>
+</li>
+<li class="">
+<p>Iceberg input connector: a <code>variant</code> column now reads as <code>VARIANT</code>, both
+shredded and unshredded.  Before, reading a <code>variant</code> column failed.</p>
+</li>
+<li class="">
+<p>Behavior change (Iceberg input connector): three reads now return the
+correct value.  A <code>timestamptz</code> column stored as <code>INT96</code>, as Spark can
+write it, reads as its value; before, it read as NULL.  A struct whose
+selected fields are all missing from a data file reads as a struct of
+NULL fields; before, the whole struct read as NULL.  A <code>snapshot_filter</code> on a column
+that a file does not contain, or on a column whose type was widened,
+keeps the matching rows; before, it could drop them.  A row that a
+pipeline ingested before the upgrade keeps the old value, so a later
+delete of that row in the Iceberg table does not match it.  To correct
+such rows, ingest the table again from the start.</p>
+</li>
+<li class="">
+<p>Behavior change (ad hoc queries and the <code>snapshot_filter</code> of the Delta
+Lake and Iceberg input connectors): <code>-&gt;&gt;</code> and <code>IS [NOT] DISTINCT FROM</code>
+now bind with standard SQL precedence.  Before, <code>a IS DISTINCT FROM b AND c</code> meant <code>a IS DISTINCT FROM (b AND c)</code>, and <code>j -&gt;&gt; &#x27;k&#x27; = &#x27;v&#x27;</code>
+meant <code>j -&gt;&gt; (&#x27;k&#x27; = &#x27;v&#x27;)</code>.</p>
+</li>
+<li class="">
+<p>Behavior change (ad hoc queries and the <code>snapshot_filter</code> of the Delta
+Lake and Iceberg input connectors): <code>AT TIME ZONE</code> on a <code>TIMESTAMP_TZ</code>
+value now returns a <code>TIMESTAMP</code> that holds the local time in that zone,
+as in PostgreSQL.  Before, it kept the same instant and changed only the
+zone it displayed in.  <code>AT TIME ZONE</code> on a <code>TIMESTAMP</code> value is unchanged.</p>
+</li>
+<li class="">
+<p>Parquet files that Feldera writes, for example through the Delta Lake
+and Iceberg output connectors, mark the minimum and maximum of <code>REAL</code>
+and <code>DOUBLE</code> columns with the IEEE 754 total order.  A reader that does
+not support this order ignores these values.  pyarrow 26 ignores them,
+and DuckDB 2.0 reads them.  Such a reader can read more data, but the
+results do not change.  The statistics in the Delta log and in Iceberg
+manifests do not change.</p>
+</li>
+<li class="">
+<p>Incompatible change (Enterprise, Kubernetes): the Kubernetes runner
+refuses to start if the
+<a class="" href="/get-started/enterprise/helm-chart-reference/#network-policy">network policy</a>
+has a field that it does not know, for example <code>port:</code> in place of
+<code>ports:</code>.  Before, the runner ignored such a field, so a rule with a
+misspelled field could admit more traffic than intended.  Before you
+upgrade, check <code>pipeline.networkPolicy.extraIngress</code> and fix or remove
+any field that the runner does not know.  The runner&#x27;s log names the
+field.</p>
+</li>
+<li class="">
+<p>The exactly-once Kafka output connector now recovers from a fatal producer
+error, such as a fenced producer, without a pipeline restart. A broker fences
+the producer when it expires a transaction that was open longer than
+<code>transaction.timeout.ms</code>, for example during a network outage. Before, the
+connector stopped its output with a &quot;fenced by a newer instance&quot; error until
+the pipeline restarted. Now it does what a restart does, and retries until
+it succeeds: it creates a new producer, reads the last committed position
+from the topic, and sends the transaction again, or skips it if another
+producer already committed it. See
+<a class="" href="/connectors/sinks/kafka/#exactly-once-delivery-and-recovery">Exactly-once delivery and recovery</a>.</p>
+</li>
+<li class="">
+<p>Connectors: a Kafka output connector with the JSON <code>insert_delete</code> update
+format accepts an <code>index</code>.  It then writes one message for each key that a
+step changes, with the index columns as the message key, and writes an
+update as one <code>insert</code> event.  See <a class="" href="/formats/json/#output-with-an-index">Output with an
+index</a>.</p>
+</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="v03950">v0.395.0<a href="#v03950" class="hash-link" aria-label="Direct link to v0.395.0" title="Direct link to v0.395.0" translate="no">​</a></h2>
 <ul>
 <li class="">
 <p>Incompatible change (connectors): a distributed input connector that
@@ -43,6 +334,45 @@ table&#x27;s <code>LATENESS</code> (for an integer column, set <code>lateness_un
 instead of one record at a time while every partition has a record
 waiting.  A partition that has received all of its records no longer
 stops the other partitions.</p>
+</li>
+<li class="">
+<p>Rust API change (<code>feldera-types</code> crate): <code>S2InputConfig.auth_token</code> and
+<code>S2OutputConfig.auth_token</code> now have type <code>Secret</code>.
+<code>PostgresTlsConfig.ssl_client_key</code> and <code>PubSubInputConfig.credentials</code> have
+type <code>Option&lt;Secret&gt;</code>. NATS uses <code>Option&lt;Secret&gt;</code> for <code>Auth.jwt</code>, <code>Auth.nkey</code>,
+and <code>Auth.token</code>, and <code>Secret</code> for <code>UserAndPassword.password</code> and
+<code>Credentials::FromString</code>. Iceberg uses <code>Option&lt;Secret&gt;</code> for <code>secret_access_key</code> and
+<code>session_token</code> in <code>GlueCatalogConfig</code> and <code>S3TablesCatalogConfig</code>, and for
+<code>credential</code> and <code>token</code> in <code>RestCatalogConfig</code>.
+<code>S3InputConfig.aws_secret_access_key</code> and <code>DynamoDBWriterConfig.aws_secret_access_key</code>
+also have type <code>Option&lt;Secret&gt;</code>. The debug output of a <code>Secret</code> shows <code>[REDACTED]</code>.
+Use <code>Secret::new(value)</code> to create a secret and <code>expose_secret()</code> to read it.
+The JSON configuration, the REST API, and the OpenAPI schema do not change.</p>
+</li>
+<li class="">
+<p>Rust API change (<code>dbsp_connectors</code>, <code>feldera-adapterlib</code>, <code>feldera-datagen</code>, and <code>feldera-iceberg</code> crates):
+<code>input_transport_config_to_endpoint</code>, <code>output_transport_config_to_endpoint</code>,
+<code>create_integrated_input_endpoint</code>, and <code>create_integrated_output_endpoint</code>
+each take the endpoint secret redactor as a new argument.
+<code>InputEndpointStatus::new</code> and <code>ControllerStatus::add_output</code> take it too.
+So do the constructors for <code>DeltaTableInputEndpoint</code>, <code>DeltaTableWriter</code>,
+<code>IcebergInputEndpoint</code>, <code>IcebergOutputEndpoint</code>, <code>ClockEndpoint</code>,
+<code>GeneratorEndpoint</code>, and <code>DynamoDBOutputEndpoint</code>.
+<code>InputTransportFactory::endpoint</code> also takes the redactor.
+<code>InputConsumer::report_diagnostic</code> and <code>OutputEndpointCallbacks::report_diagnostic</code>
+forward the message to <code>error</code> by default. <code>ConnectorDiagnostic::from_library</code>
+and <code>ConnectorDiagnostic::from_anyhow</code> redact the error and its causes with the endpoint redactor.
+For transport errors, the controller message and the error details show the same text.
+Both show the error and the causes the connector reports. This applies to all
+connectors except Postgres output and Postgres CDC input.
+This Rust API change needs no configuration change.</p>
+</li>
+<li class="">
+<p>Connectors: if a Postgres query fails after startup, the message shows
+<code>FATAL error on input endpoint &#x27;&lt;name&gt;&#x27;</code> only once. If TLS setup fails,
+the Postgres connector lists each cause. If a driver reports a full URL
+from a secret reference, the message shows the reference. Before, it showed
+<code>postgres://user:[REDACTED]@...</code>.</p>
 </li>
 <li class="">
 <p>Connectors: one output batch bigger than <code>max_queued_records</code> no longer
@@ -67,6 +397,14 @@ topic again.</p>
 </li>
 <li class="">
 <p>DBSP startup storage accounting now includes checkpoint files in nested directories and continues past unreadable child directories.</p>
+</li>
+<li class="">
+<p>Enterprise (Kubernetes): with the Helm value <code>pipeline.networkPolicy.enabled</code>,
+the Kubernetes runner creates a NetworkPolicy for each pipeline.  The policy
+admits only the API server and the runner on port 80, and only the pods of
+the same pipeline on the multihost ports 8080 and 9000, so that pipelines
+cannot reach each other.  It is off by default.  See <a class="" href="/get-started/enterprise/helm-chart-reference/#network-policy">network
+policy</a>.</p>
 </li>
 </ul>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="v03940">v0.394.0<a href="#v03940" class="hash-link" aria-label="Direct link to v0.394.0" title="Direct link to v0.394.0" translate="no">​</a></h2>
@@ -1978,8 +2316,8 @@ longer be used with Feldera v0.278.0 or later. Remote checkpoints must be stored
 archives; the legacy unzipped format is no longer accepted.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="v02630">v0.263.0<a href="#v02630" class="hash-link" aria-label="Direct link to v0.263.0" title="Direct link to v0.263.0" translate="no">​</a></h2>
 <p>Added connector error list to input/output connector stats.
-<a href="https://docs.feldera.com/api/get-input-status" target="_blank" rel="noopener noreferrer" class="">Input</a> and
-<a href="https://docs.feldera.com/api/get-output-status" target="_blank" rel="noopener noreferrer" class="">output</a>
+<a href="https://docs.feldera.com/api/#operation/get_pipeline_input_connector_status" target="_blank" rel="noopener noreferrer" class="">Input</a> and
+<a href="https://docs.feldera.com/api/#operation/get_pipeline_output_connector_status" target="_blank" rel="noopener noreferrer" class="">output</a>
 status endpoints now list up to 100 most recent transport, parser, and
 encoder errors of each type.</p>
 <p>In addition, the openapi spec for both endpoints now specifies strongly typed return values
@@ -2040,7 +2378,7 @@ outputs produced by the pipeline are captured by the listener. With the new API,
 same by starting the pipeline in a paused state using <code>Pipeline.start_paused</code> and calling <code>Pipeline.listen</code>
 before unpausing the pipeline using <code>Pipeline.resume</code>.</li>
 </ul>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="01480">0.148.0<a href="#01480" class="hash-link" aria-label="Direct link to 0.148.0" title="Direct link to 0.148.0" translate="no">  ​</a></h2>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="01480">0.148.0<a href="#01480" class="hash-link" aria-label="Direct link to 0.148.0" title="Direct link to 0.148.0" translate="no">​</a></h2>
 <p>API CHANGES: BACKWARD INCOMPATIBLE</p>
 <p><strong>API pipeline endpoints</strong></p>
 <ul>
@@ -2235,6 +2573,6 @@ If the provided docker images are used (and the entrypoint is not modified), no 
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="0900-2025-06-20">0.90.0 (2025-06-20)<a href="#0900-2025-06-20" class="hash-link" aria-label="Direct link to 0.90.0 (2025-06-20)" title="Direct link to 0.90.0 (2025-06-20)" translate="no">​</a></h2>
 <ul>
 <li class=""><strong>Aligned Open Source and Enterprise version:</strong> The enterprise edition of Feldera is now aligned with the Open Source edition. Versions will share the same codebase for a given release but the enterprise edition will include additional features and support.</li>
-</ul></div></article><nav class="docusaurus-mt-lg pagination-nav" aria-label="Docs pages"></nav></div></div><div class="col col--3"><div class="tableOfContents_bqdL thin-scrollbar theme-doc-toc-desktop"><ul class="table-of-contents table-of-contents__left-border"><li><a href="#unreleased" class="table-of-contents__link toc-highlight">Unreleased</a></li><li><a href="#v03940" class="table-of-contents__link toc-highlight">v0.394.0</a></li><li><a href="#v03930" class="table-of-contents__link toc-highlight">v0.393.0</a></li><li><a href="#v03910" class="table-of-contents__link toc-highlight">v0.391.0</a></li><li><a href="#v03850" class="table-of-contents__link toc-highlight">v0.385.0</a></li><li><a href="#v03840" class="table-of-contents__link toc-highlight">v0.384.0</a></li><li><a href="#v03830" class="table-of-contents__link toc-highlight">v0.383.0</a></li><li><a href="#v03820" class="table-of-contents__link toc-highlight">v0.382.0</a></li><li><a href="#v03800" class="table-of-contents__link toc-highlight">v0.380.0</a></li><li><a href="#v03790" class="table-of-contents__link toc-highlight">v0.379.0</a></li><li><a href="#v03780" class="table-of-contents__link toc-highlight">v0.378.0</a></li><li><a href="#v03770" class="table-of-contents__link toc-highlight">v0.377.0</a></li><li><a href="#v03760" class="table-of-contents__link toc-highlight">v0.376.0</a></li><li><a href="#v03730" class="table-of-contents__link toc-highlight">v0.373.0</a></li><li><a href="#v03720" class="table-of-contents__link toc-highlight">v0.372.0</a></li><li><a href="#v03710" class="table-of-contents__link toc-highlight">v0.371.0</a></li><li><a href="#v03700" class="table-of-contents__link toc-highlight">v0.370.0</a></li><li><a href="#v03690" class="table-of-contents__link toc-highlight">v0.369.0</a></li><li><a href="#v03680" class="table-of-contents__link toc-highlight">v0.368.0</a></li><li><a href="#v03670" class="table-of-contents__link toc-highlight">v0.367.0</a></li><li><a href="#v03660" class="table-of-contents__link toc-highlight">v0.366.0</a></li><li><a href="#v03650" class="table-of-contents__link toc-highlight">v0.365.0</a></li><li><a href="#v03620" class="table-of-contents__link toc-highlight">v0.362.0</a></li><li><a href="#v03600" class="table-of-contents__link toc-highlight">v0.360.0</a></li><li><a href="#v03580" class="table-of-contents__link toc-highlight">v0.358.0</a></li><li><a href="#v03560" class="table-of-contents__link toc-highlight">v0.356.0</a></li><li><a href="#v03520" class="table-of-contents__link toc-highlight">v0.352.0</a></li><li><a href="#v03510" class="table-of-contents__link toc-highlight">v0.351.0</a></li><li><a href="#v03500" class="table-of-contents__link toc-highlight">v0.350.0</a></li><li><a href="#v03440" class="table-of-contents__link toc-highlight">v0.344.0</a></li><li><a href="#v03430" class="table-of-contents__link toc-highlight">v0.343.0</a></li><li><a href="#v03400" class="table-of-contents__link toc-highlight">v0.340.0</a></li><li><a href="#v03370" class="table-of-contents__link toc-highlight">v0.337.0</a></li><li><a href="#v03330" class="table-of-contents__link toc-highlight">v0.333.0</a></li><li><a href="#v03300" class="table-of-contents__link toc-highlight">v0.330.0</a></li><li><a href="#v03290" class="table-of-contents__link toc-highlight">v0.329.0</a></li><li><a href="#v03280" class="table-of-contents__link toc-highlight">v0.328.0</a></li><li><a href="#v03270" class="table-of-contents__link toc-highlight">v0.327.0</a></li><li><a href="#v03250" class="table-of-contents__link toc-highlight">v0.325.0</a></li><li><a href="#v03220" class="table-of-contents__link toc-highlight">v0.322.0</a></li><li><a href="#v03190" class="table-of-contents__link toc-highlight">v0.319.0</a></li><li><a href="#v03160" class="table-of-contents__link toc-highlight">v0.316.0</a></li><li><a href="#v03130" class="table-of-contents__link toc-highlight">v0.313.0</a></li><li><a href="#v03110" class="table-of-contents__link toc-highlight">v0.311.0</a></li><li><a href="#v03090" class="table-of-contents__link toc-highlight">v0.309.0</a></li><li><a href="#v03070" class="table-of-contents__link toc-highlight">v0.307.0</a></li><li><a href="#v03060" class="table-of-contents__link toc-highlight">v0.306.0</a></li><li><a href="#v02940" class="table-of-contents__link toc-highlight">v0.294.0</a></li><li><a href="#v02920" class="table-of-contents__link toc-highlight">v0.292.0</a></li><li><a href="#v02890" class="table-of-contents__link toc-highlight">v0.289.0</a></li><li><a href="#v02880" class="table-of-contents__link toc-highlight">v0.288.0</a></li><li><a href="#v02810" class="table-of-contents__link toc-highlight">v0.281.0</a><ul><li><a href="#new-dbt-adapter-for-feldera-dbt-feldera" class="table-of-contents__link toc-highlight">New dbt adapter for Feldera (<code>dbt-feldera</code>)</a></li><li><a href="#checkpoint-sync-read_bucket-and-checkpoint-loading-priority" class="table-of-contents__link toc-highlight">Checkpoint sync: <code>read_bucket</code> and checkpoint loading priority</a></li><li><a href="#nats-input-connector-retry-and-health-check-support" class="table-of-contents__link toc-highlight">NATS input connector retry and health check support</a></li><li><a href="#nats-input-connector-timeout-and-probe-updates" class="table-of-contents__link toc-highlight">NATS input connector timeout and probe updates</a></li></ul></li><li><a href="#v02780" class="table-of-contents__link toc-highlight">v0.278.0</a><ul><li><a href="#checkpoint-sync-remote-checkpoints-older-than-v02250-are-no-longer-supported" class="table-of-contents__link toc-highlight">Checkpoint sync: remote checkpoints older than v0.225.0 are no longer supported</a></li></ul></li><li><a href="#v02630" class="table-of-contents__link toc-highlight">v0.263.0</a></li><li><a href="#v02520" class="table-of-contents__link toc-highlight">v0.252.0</a><ul><li><a href="#python-api-removed-ignore_deployment_error" class="table-of-contents__link toc-highlight">Python API removed <code>ignore_deployment_error</code></a></li><li><a href="#kafka-input-connector-synchronize_partitions-option" class="table-of-contents__link toc-highlight">Kafka input connector <code>synchronize_partitions</code> option</a></li></ul></li><li><a href="#02270" class="table-of-contents__link toc-highlight">0.227.0</a></li><li><a href="#02260" class="table-of-contents__link toc-highlight">0.226.0</a></li><li><a href="#02010" class="table-of-contents__link toc-highlight">0.201.0</a></li><li><a href="#01880" class="table-of-contents__link toc-highlight">0.188.0</a></li><li><a href="#01860" class="table-of-contents__link toc-highlight">0.186.0</a></li><li><a href="#01560" class="table-of-contents__link toc-highlight">0.156.0</a></li><li><a href="#01480" class="table-of-contents__link toc-highlight">0.148.0</a></li><li><a href="#01380" class="table-of-contents__link toc-highlight">0.138.0</a></li><li><a href="#01360" class="table-of-contents__link toc-highlight">0.136.0</a></li><li><a href="#01350" class="table-of-contents__link toc-highlight">0.135.0</a></li><li><a href="#01290" class="table-of-contents__link toc-highlight">0.129.0</a></li><li><a href="#01260" class="table-of-contents__link toc-highlight">0.126.0</a></li><li><a href="#01250" class="table-of-contents__link toc-highlight">0.125.0</a></li><li><a href="#01240" class="table-of-contents__link toc-highlight">0.124.0</a></li><li><a href="#01050" class="table-of-contents__link toc-highlight">0.105.0</a></li><li><a href="#01050-1" class="table-of-contents__link toc-highlight">0.105.0</a></li><li><a href="#01030" class="table-of-contents__link toc-highlight">0.103.0</a></li><li><a href="#0970" class="table-of-contents__link toc-highlight">0.97.0</a><ul><li><a href="#changes-to-web-console" class="table-of-contents__link toc-highlight">Changes to Web Console</a></li><li><a href="#changes-to-rest-api" class="table-of-contents__link toc-highlight">Changes to REST API</a></li><li><a href="#changes-to-python-sdk-feldera" class="table-of-contents__link toc-highlight">Changes to Python SDK <code>feldera</code>:</a></li><li><a href="#changes-to-cli-fda" class="table-of-contents__link toc-highlight">Changes to CLI <code>fda</code>:</a></li><li><a href="#changes-to-rust-sdk-feldera-rest-api" class="table-of-contents__link toc-highlight">Changes to Rust SDK <code>feldera-rest-api</code>:</a></li><li><a href="#pipeline-manager" class="table-of-contents__link toc-highlight">Pipeline Manager</a></li></ul></li><li><a href="#0900-2025-06-20" class="table-of-contents__link toc-highlight">0.90.0 (2025-06-20)</a></li></ul></div></div></div></div></main></div></div></div><footer class="theme-layout-footer footer"><div class="container container-fluid"><div class="row footer__links"><div class="theme-layout-footer-column col footer__col"><div class="footer__title">Docs</div><ul class="footer__items clean-list"><li class="footer__item"><a class="footer__link-item" href="/get-started/">Get Started</a></li><li class="footer__item"><a class="footer__link-item" href="/tutorials/basics/part1/">Tutorial</a></li><li class="footer__item"><a class="footer__link-item" href="/tutorials/">Guides</a></li><li class="footer__item"><a class="footer__link-item" href="/sql/intro/">SQL Reference</a></li></ul></div><div class="theme-layout-footer-column col footer__col"><div class="footer__title">Community</div><ul class="footer__items clean-list"><li class="footer__item"><a href="https://join.slack.com/t/felderacommunity/shared_invite/zt-3vf3n5dj5-HJuC1DFFY2wE1_AZUyNxqw" target="_blank" rel="noopener noreferrer" class="footer__link-item">Slack<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li><li class="footer__item"><a href="https://discord.com/invite/s6t5n9UzHE" target="_blank" rel="noopener noreferrer" class="footer__link-item">Discord<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li><li class="footer__item"><a href="https://bsky.app/profile/feldera.bsky.social" target="_blank" rel="noopener noreferrer" class="footer__link-item">Bluesky<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li></ul></div><div class="theme-layout-footer-column col footer__col"><div class="footer__title">More</div><ul class="footer__items clean-list"><li class="footer__item"><a href="https://github.com/feldera/feldera" target="_blank" rel="noopener noreferrer" class="footer__link-item">GitHub<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li></ul></div></div><div class="footer__bottom text--center"><div class="footer__copyright">Copyright © 2026 Feldera Inc.</div></div></div></footer></div>
+</ul></div></article><nav class="docusaurus-mt-lg pagination-nav" aria-label="Docs pages"></nav></div></div><div class="col col--3"><div class="tableOfContents_bqdL thin-scrollbar theme-doc-toc-desktop"><ul class="table-of-contents table-of-contents__left-border"><li><a href="#unreleased" class="table-of-contents__link toc-highlight">Unreleased</a></li><li><a href="#v03950" class="table-of-contents__link toc-highlight">v0.395.0</a></li><li><a href="#v03940" class="table-of-contents__link toc-highlight">v0.394.0</a></li><li><a href="#v03930" class="table-of-contents__link toc-highlight">v0.393.0</a></li><li><a href="#v03910" class="table-of-contents__link toc-highlight">v0.391.0</a></li><li><a href="#v03850" class="table-of-contents__link toc-highlight">v0.385.0</a></li><li><a href="#v03840" class="table-of-contents__link toc-highlight">v0.384.0</a></li><li><a href="#v03830" class="table-of-contents__link toc-highlight">v0.383.0</a></li><li><a href="#v03820" class="table-of-contents__link toc-highlight">v0.382.0</a></li><li><a href="#v03800" class="table-of-contents__link toc-highlight">v0.380.0</a></li><li><a href="#v03790" class="table-of-contents__link toc-highlight">v0.379.0</a></li><li><a href="#v03780" class="table-of-contents__link toc-highlight">v0.378.0</a></li><li><a href="#v03770" class="table-of-contents__link toc-highlight">v0.377.0</a></li><li><a href="#v03760" class="table-of-contents__link toc-highlight">v0.376.0</a></li><li><a href="#v03730" class="table-of-contents__link toc-highlight">v0.373.0</a></li><li><a href="#v03720" class="table-of-contents__link toc-highlight">v0.372.0</a></li><li><a href="#v03710" class="table-of-contents__link toc-highlight">v0.371.0</a></li><li><a href="#v03700" class="table-of-contents__link toc-highlight">v0.370.0</a></li><li><a href="#v03690" class="table-of-contents__link toc-highlight">v0.369.0</a></li><li><a href="#v03680" class="table-of-contents__link toc-highlight">v0.368.0</a></li><li><a href="#v03670" class="table-of-contents__link toc-highlight">v0.367.0</a></li><li><a href="#v03660" class="table-of-contents__link toc-highlight">v0.366.0</a></li><li><a href="#v03650" class="table-of-contents__link toc-highlight">v0.365.0</a></li><li><a href="#v03620" class="table-of-contents__link toc-highlight">v0.362.0</a></li><li><a href="#v03600" class="table-of-contents__link toc-highlight">v0.360.0</a></li><li><a href="#v03580" class="table-of-contents__link toc-highlight">v0.358.0</a></li><li><a href="#v03560" class="table-of-contents__link toc-highlight">v0.356.0</a></li><li><a href="#v03520" class="table-of-contents__link toc-highlight">v0.352.0</a></li><li><a href="#v03510" class="table-of-contents__link toc-highlight">v0.351.0</a></li><li><a href="#v03500" class="table-of-contents__link toc-highlight">v0.350.0</a></li><li><a href="#v03440" class="table-of-contents__link toc-highlight">v0.344.0</a></li><li><a href="#v03430" class="table-of-contents__link toc-highlight">v0.343.0</a></li><li><a href="#v03400" class="table-of-contents__link toc-highlight">v0.340.0</a></li><li><a href="#v03370" class="table-of-contents__link toc-highlight">v0.337.0</a></li><li><a href="#v03330" class="table-of-contents__link toc-highlight">v0.333.0</a></li><li><a href="#v03300" class="table-of-contents__link toc-highlight">v0.330.0</a></li><li><a href="#v03290" class="table-of-contents__link toc-highlight">v0.329.0</a></li><li><a href="#v03280" class="table-of-contents__link toc-highlight">v0.328.0</a></li><li><a href="#v03270" class="table-of-contents__link toc-highlight">v0.327.0</a></li><li><a href="#v03250" class="table-of-contents__link toc-highlight">v0.325.0</a></li><li><a href="#v03220" class="table-of-contents__link toc-highlight">v0.322.0</a></li><li><a href="#v03190" class="table-of-contents__link toc-highlight">v0.319.0</a></li><li><a href="#v03160" class="table-of-contents__link toc-highlight">v0.316.0</a></li><li><a href="#v03130" class="table-of-contents__link toc-highlight">v0.313.0</a></li><li><a href="#v03110" class="table-of-contents__link toc-highlight">v0.311.0</a></li><li><a href="#v03090" class="table-of-contents__link toc-highlight">v0.309.0</a></li><li><a href="#v03070" class="table-of-contents__link toc-highlight">v0.307.0</a></li><li><a href="#v03060" class="table-of-contents__link toc-highlight">v0.306.0</a></li><li><a href="#v02940" class="table-of-contents__link toc-highlight">v0.294.0</a></li><li><a href="#v02920" class="table-of-contents__link toc-highlight">v0.292.0</a></li><li><a href="#v02890" class="table-of-contents__link toc-highlight">v0.289.0</a></li><li><a href="#v02880" class="table-of-contents__link toc-highlight">v0.288.0</a></li><li><a href="#v02810" class="table-of-contents__link toc-highlight">v0.281.0</a><ul><li><a href="#new-dbt-adapter-for-feldera-dbt-feldera" class="table-of-contents__link toc-highlight">New dbt adapter for Feldera (<code>dbt-feldera</code>)</a></li><li><a href="#checkpoint-sync-read_bucket-and-checkpoint-loading-priority" class="table-of-contents__link toc-highlight">Checkpoint sync: <code>read_bucket</code> and checkpoint loading priority</a></li><li><a href="#nats-input-connector-retry-and-health-check-support" class="table-of-contents__link toc-highlight">NATS input connector retry and health check support</a></li><li><a href="#nats-input-connector-timeout-and-probe-updates" class="table-of-contents__link toc-highlight">NATS input connector timeout and probe updates</a></li></ul></li><li><a href="#v02780" class="table-of-contents__link toc-highlight">v0.278.0</a><ul><li><a href="#checkpoint-sync-remote-checkpoints-older-than-v02250-are-no-longer-supported" class="table-of-contents__link toc-highlight">Checkpoint sync: remote checkpoints older than v0.225.0 are no longer supported</a></li></ul></li><li><a href="#v02630" class="table-of-contents__link toc-highlight">v0.263.0</a></li><li><a href="#v02520" class="table-of-contents__link toc-highlight">v0.252.0</a><ul><li><a href="#python-api-removed-ignore_deployment_error" class="table-of-contents__link toc-highlight">Python API removed <code>ignore_deployment_error</code></a></li><li><a href="#kafka-input-connector-synchronize_partitions-option" class="table-of-contents__link toc-highlight">Kafka input connector <code>synchronize_partitions</code> option</a></li></ul></li><li><a href="#02270" class="table-of-contents__link toc-highlight">0.227.0</a></li><li><a href="#02260" class="table-of-contents__link toc-highlight">0.226.0</a></li><li><a href="#02010" class="table-of-contents__link toc-highlight">0.201.0</a></li><li><a href="#01880" class="table-of-contents__link toc-highlight">0.188.0</a></li><li><a href="#01860" class="table-of-contents__link toc-highlight">0.186.0</a></li><li><a href="#01560" class="table-of-contents__link toc-highlight">0.156.0</a></li><li><a href="#01480" class="table-of-contents__link toc-highlight">0.148.0</a></li><li><a href="#01380" class="table-of-contents__link toc-highlight">0.138.0</a></li><li><a href="#01360" class="table-of-contents__link toc-highlight">0.136.0</a></li><li><a href="#01350" class="table-of-contents__link toc-highlight">0.135.0</a></li><li><a href="#01290" class="table-of-contents__link toc-highlight">0.129.0</a></li><li><a href="#01260" class="table-of-contents__link toc-highlight">0.126.0</a></li><li><a href="#01250" class="table-of-contents__link toc-highlight">0.125.0</a></li><li><a href="#01240" class="table-of-contents__link toc-highlight">0.124.0</a></li><li><a href="#01050" class="table-of-contents__link toc-highlight">0.105.0</a></li><li><a href="#01050-1" class="table-of-contents__link toc-highlight">0.105.0</a></li><li><a href="#01030" class="table-of-contents__link toc-highlight">0.103.0</a></li><li><a href="#0970" class="table-of-contents__link toc-highlight">0.97.0</a><ul><li><a href="#changes-to-web-console" class="table-of-contents__link toc-highlight">Changes to Web Console</a></li><li><a href="#changes-to-rest-api" class="table-of-contents__link toc-highlight">Changes to REST API</a></li><li><a href="#changes-to-python-sdk-feldera" class="table-of-contents__link toc-highlight">Changes to Python SDK <code>feldera</code>:</a></li><li><a href="#changes-to-cli-fda" class="table-of-contents__link toc-highlight">Changes to CLI <code>fda</code>:</a></li><li><a href="#changes-to-rust-sdk-feldera-rest-api" class="table-of-contents__link toc-highlight">Changes to Rust SDK <code>feldera-rest-api</code>:</a></li><li><a href="#pipeline-manager" class="table-of-contents__link toc-highlight">Pipeline Manager</a></li></ul></li><li><a href="#0900-2025-06-20" class="table-of-contents__link toc-highlight">0.90.0 (2025-06-20)</a></li></ul></div></div></div></div></main></div></div></div><footer class="theme-layout-footer footer"><div class="container container-fluid"><div class="row footer__links"><div class="theme-layout-footer-column col footer__col"><div class="footer__title">Docs</div><ul class="footer__items clean-list"><li class="footer__item"><a class="footer__link-item" href="/get-started/">Get Started</a></li><li class="footer__item"><a class="footer__link-item" href="/tutorials/basics/part1/">Tutorial</a></li><li class="footer__item"><a class="footer__link-item" href="/tutorials/">Guides</a></li><li class="footer__item"><a class="footer__link-item" href="/sql/intro/">SQL Reference</a></li></ul></div><div class="theme-layout-footer-column col footer__col"><div class="footer__title">Community</div><ul class="footer__items clean-list"><li class="footer__item"><a href="https://join.slack.com/t/felderacommunity/shared_invite/zt-3vf3n5dj5-HJuC1DFFY2wE1_AZUyNxqw" target="_blank" rel="noopener noreferrer" class="footer__link-item">Slack<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li><li class="footer__item"><a href="https://discord.com/invite/s6t5n9UzHE" target="_blank" rel="noopener noreferrer" class="footer__link-item">Discord<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li><li class="footer__item"><a href="https://bsky.app/profile/feldera.bsky.social" target="_blank" rel="noopener noreferrer" class="footer__link-item">Bluesky<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li></ul></div><div class="theme-layout-footer-column col footer__col"><div class="footer__title">More</div><ul class="footer__items clean-list"><li class="footer__item"><a href="https://github.com/feldera/feldera" target="_blank" rel="noopener noreferrer" class="footer__link-item">GitHub<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li></ul></div></div><div class="footer__bottom text--center"><div class="footer__copyright">Copyright © 2026 Feldera Inc.</div></div></div></footer></div>
 </body>
 </html>

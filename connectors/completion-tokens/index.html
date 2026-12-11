@@ -6,15 +6,14 @@
 <title data-rh="true">Synchronous Processing with Completion Tokens | Feldera Documentation</title><meta data-rh="true" name="viewport" content="width=device-width,initial-scale=1"><meta data-rh="true" name="twitter:card" content="summary_large_image"><meta data-rh="true" property="og:url" content="https://docs.feldera.com/connectors/completion-tokens/"><meta data-rh="true" property="og:locale" content="en"><meta data-rh="true" name="docusaurus_locale" content="en"><meta data-rh="true" name="docsearch:language" content="en"><meta data-rh="true" name="docusaurus_version" content="current"><meta data-rh="true" name="docusaurus_tag" content="docs-default-current"><meta data-rh="true" name="docsearch:version" content="current"><meta data-rh="true" name="docsearch:docusaurus_tag" content="docs-default-current"><meta data-rh="true" property="og:title" content="Synchronous Processing with Completion Tokens | Feldera Documentation"><meta data-rh="true" name="description" content="Completion tokens enable synchronous processing on top of Feldera’s asynchronous pipelines, allowing"><meta data-rh="true" property="og:description" content="Completion tokens enable synchronous processing on top of Feldera’s asynchronous pipelines, allowing"><link data-rh="true" rel="canonical" href="https://docs.feldera.com/connectors/completion-tokens/"><link data-rh="true" rel="alternate" href="https://docs.feldera.com/connectors/completion-tokens/" hreflang="en"><link data-rh="true" rel="alternate" href="https://docs.feldera.com/connectors/completion-tokens/" hreflang="x-default"><link data-rh="true" rel="preconnect" href="https://WX24466N8W-dsn.algolia.net" crossorigin="anonymous"><script data-rh="true" type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Pipelines","item":"https://docs.feldera.com/pipelines/"},{"@type":"ListItem","position":2,"name":"Connectors","item":"https://docs.feldera.com/connectors/"},{"@type":"ListItem","position":3,"name":"Synchronous Processing with Completion Tokens","item":"https://docs.feldera.com/connectors/completion-tokens"}]}</script><link rel="search" type="application/opensearchdescription+xml" title="Feldera Documentation" href="/opensearch.xml">
 
 
-
 <link rel="preconnect" href="https://us.i.posthog.com">
 <script>!function(t,e){var o,s,r,a;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,n,p){function c(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(r=t.createElement("script")).type="text/javascript",r.async=!0,r.src=n.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(a=t.getElementsByTagName("script")[0]).parentNode.insertBefore(r,a);var g=e;for(void 0!==p?g=e[p]=[]:p="posthog",g.people=g.people||[],g.toString=function(t){var e="posthog";return"posthog"!==p&&(e+="."+p),t||(e+=" (stub)"),e},g.people.toString=function(){return g.toString(1)+".people (stub)"},o="capture identify alias people.set people.set_once set_config register register_once unregister opt_out_capturing has_opted_out_capturing opt_in_capturing reset isFeatureEnabled onFeatureFlags getFeatureFlag getFeatureFlagPayload reloadFeatureFlags group updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures getActiveMatchingSurveys getSurveys onSessionId".split(" "),s=0;s<o.length;s++)c(g,o[s]);e._i.push([i,n,p])},e.__SV=1)}(document,window.posthog||[]),posthog.init("phc_p6JuLSh7rq4M8WsXvxJsooG9yfWT7GhzddPWnfPjJV3g",{api_host:"https://us.i.posthog.com",id:"default"})</script>
 <script async defer="defer" id="hs-script-loader" src="//js.hs-scripts.com/45801078.js"></script>
 <meta name="color-scheme" content="only light">
 <link rel="icon" href="/img/favicon.ico" sizes="any">
-<link rel="icon" href="/img/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/css/styles.36b32a61.css">
-<script src="/assets/js/runtime~main.e1b17565.js" defer="defer"></script>
-<script src="/assets/js/main.9035e8ef.js" defer="defer"></script>
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/css/styles.cd696ef9.css">
+<script src="/assets/js/runtime~main.417ef1bf.js" defer="defer"></script>
+<script src="/assets/js/main.780f8aa4.js" defer="defer"></script>
 </head>
 <body class="navigation-with-keyboard">
 <svg style="display: none;"><defs>
@@ -67,19 +66,19 @@ waiting for earlier inputs to be processed.</p>
 <ol>
 <li class="">
 <p>The <a class="" href="/connectors/sources/http/">HTTP input connector</a> returns a token
-in response to every <a class="" href="/api/insert-data/"><code>/ingress</code></a> request.
+in response to every <a class="" href="/api/#operation/http_input"><code>/ingress</code></a> request.
 This token tracks completion for the data ingested as part of this request.</p>
 </li>
 <li class="">
 <p>For all other input connectors, use the
-<a class="" href="/api/get-completion-token/"><code>/completion_token</code></a>
+<a class="" href="/api/#operation/completion_token"><code>/completion_token</code></a>
 endpoint to generate a token. This token tracks all inputs ingested by the connector
 before the endpoint was invoked.</p>
 </li>
 </ol>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="checking-completion-status">Checking completion status<a href="#checking-completion-status" class="hash-link" aria-label="Direct link to Checking completion status" title="Direct link to Checking completion status" translate="no">​</a></h2>
 <p>To check the processing status of a token, call the
-<a class="" href="/api/check-completion-status/"><code>/completion_status</code></a>
+<a class="" href="/api/#operation/completion_status"><code>/completion_status</code></a>
 endpoint with the token.  The endpoint returns
 <code>&quot;complete&quot;</code> if the data associated with the token has been fully processed and all outputs derived from
 it have been written to all connected data sinks.  It returns <code>&quot;inprogress&quot;</code> otherwise.
@@ -87,13 +86,14 @@ The response also carries <code>step</code>: the number of steps the pipeline co
 before the token is complete.</p>
 <p>A token is also <code>&quot;complete&quot;</code> when an output connector gave up on some of that
 output, for example after an error that it cannot recover from. The status
-of a token does not report such errors. To find them, check the status of
-each output connector (<code>fatal_error</code> and the error counters) with the
-<a class="" href="/api/get-output-status/">connector status</a> endpoint.</p>
+of a token does not report such errors. For each output connector, use the
+<a class="" href="/api/#operation/get_pipeline_output_connector_status">connector status</a> endpoint to check the error counters,
+<code>fatal_error</code> for the current run, and the error list, which keeps its <code>fatal</code>
+flags after a resume.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="waiting-for-output-on-an-http-stream">Waiting for output on an HTTP stream<a href="#waiting-for-output-on-an-http-stream" class="hash-link" aria-label="Direct link to Waiting for output on an HTTP stream" title="Direct link to Waiting for output on an HTTP stream" translate="no">​</a></h2>
 <p>For an <a class="" href="/connectors/sinks/http/">HTTP output connector</a>, &quot;written to the
 sink&quot; means that the pipeline has queued the output for the stream that an
-<a class="" href="/api/subscribe-to-view/"><code>/egress</code></a> request opened.  The data can still be in
+<a class="" href="/api/#operation/http_output"><code>/egress</code></a> request opened.  The data can still be in
 transit when the token completes, so a client that reads the stream cannot
 conclude from <code>&quot;complete&quot;</code> alone that it has received the output.</p>
 <p>After the output of each step, the pipeline sends an empty chunk whose
