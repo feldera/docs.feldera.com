@@ -12,8 +12,8 @@
 <meta name="color-scheme" content="only light">
 <link rel="icon" href="/img/favicon.ico" sizes="any">
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/css/styles.cd696ef9.css">
-<script src="/assets/js/runtime~main.417ef1bf.js" defer="defer"></script>
-<script src="/assets/js/main.780f8aa4.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.79709dde.js" defer="defer"></script>
+<script src="/assets/js/main.a065dfe2.js" defer="defer"></script>
 </head>
 <body class="navigation-with-keyboard">
 <svg style="display: none;"><defs>
@@ -121,10 +121,7 @@ in a single expression.)</p>
 <p>Currently <code>feldera_sqllib::Map</code> is defined as <code>type Map = Arc&lt;BTreeMap&gt;</code>, and <code>feldera_sqllib::Array</code> is defined as <code>type Array = Arc&lt;Vec&gt;</code>.  Currently <code>feldera_sqllib::SqlString</code> is a thin wrapper
 type around the <code>ArcStr</code> type from the <code>arcstr</code> crate.</p>
 <p><code>feldera_sqllib::SqlVariant</code> is the Rust representation of
-<code>VARIANT</code> values.  However, a SQL program compiled with the
-setting <a class="" href="/sql/grammar/#experimental-options"><code>FELDERA_FLAT_VARIANT</code></a> to <code>OFF</code>
-will generate code using <code>Variant</code>.  <code>Variant</code> will
-be soon removed, and we suggest migrating away from it.</p>
+<code>VARIANT</code> values.</p>
 <p>A <code>ROW</code> type with N fields is represented by a Rust <code>Tup</code>N datatype.  A
 user-defined structure type is also represented by a tuple <code>Tup</code>N
 type.  These tuple types can be imported from the current crate.</p>

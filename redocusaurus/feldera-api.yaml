@@ -228,7 +228,7 @@ info:
     email: dev@feldera.com
   license:
     name: MIT OR Apache-2.0
-  version: 0.396.0
+  version: 0.397.0
 paths:
   /config/authentication:
     get:
@@ -23928,7 +23928,19 @@ components:
           type: integer
           format: int32
           description: >-
-            Retry `max_retries` times with exponential backoff.
+            Retry a failed object listing or object read `max_retries` times
+            with exponential backoff.
+
+            While a listing is retried, the connector reports itself as
+            unhealthy.
+
+            If a listing still fails after the retries, the connector stops with
+            a fatal error.
+
+            A listing error that a retry cannot fix, such as a missing bucket or
+            wrong credentials,
+
+            stops the connector at once.
 
             If the object changes during a retry attempt, the remaining part of
             the object will not be processed.
@@ -24985,19 +24997,23 @@ components:
         optimize_download_resources:
           type: boolean
           description: >-
-            When true, checkpoint downloads use the maximum resources available
-            on
+            When true, a checkpoint download is sized to the memory that is free
 
-            the host: `transfers` and `checkers` are scaled to the number of
-            CPUs,
+            for the pipeline, to download faster at the cost of more memory
 
-            and the download buffer is allowed to grow up to most of the
-            available
+            during a pull. The free memory is what is left of the memory limit
+            of
 
-            memory. This maximizes download throughput at the cost of higher CPU
-            and
+            the pipeline's container or, without such a limit, the available
 
-            memory usage during a pull.
+            memory of the host. The download buffers may take up to half of it,
+
+            and the download runs one transfer and one checker for each 32 MiB
+            of
+
+            that half, at least 4 and at most 64 of each. The configured
+
+            `transfers` and `checkers` do not apply.
 
 
             When false, downloads use the values configured via `transfers`,

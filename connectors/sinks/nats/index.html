@@ -12,8 +12,8 @@
 <meta name="color-scheme" content="only light">
 <link rel="icon" href="/img/favicon.ico" sizes="any">
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/css/styles.cd696ef9.css">
-<script src="/assets/js/runtime~main.417ef1bf.js" defer="defer"></script>
-<script src="/assets/js/main.780f8aa4.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.79709dde.js" defer="defer"></script>
+<script src="/assets/js/main.a065dfe2.js" defer="defer"></script>
 </head>
 <body class="navigation-with-keyboard">
 <svg style="display: none;"><defs>
@@ -57,8 +57,10 @@ published as two messages:</p>
 <p>A publish the server does not acknowledge within <code>publish_timeout</code>, or
 that fails with a transient error (a lost connection, a server-side timeout),
 is retried with exponential backoff until it is acknowledged or the pipeline
-stops. The retry is safe because of the message id described below: a copy
-the server did store is dropped as a duplicate.</p>
+stops. While it retries, the connector reports itself unhealthy, and it
+reports itself healthy again once the server answers. The retry is safe
+because of the message id described below: a copy the server did store is
+dropped as a duplicate.</p>
 <p>A publish the server rejects outright (the stream was deleted, or the
 message violates a stream constraint) is not retried: the connector reports
 the error, the pipeline records it against the connector and drops the

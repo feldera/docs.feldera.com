@@ -12,8 +12,8 @@
 <meta name="color-scheme" content="only light">
 <link rel="icon" href="/img/favicon.ico" sizes="any">
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/css/styles.cd696ef9.css">
-<script src="/assets/js/runtime~main.417ef1bf.js" defer="defer"></script>
-<script src="/assets/js/main.780f8aa4.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.79709dde.js" defer="defer"></script>
+<script src="/assets/js/main.a065dfe2.js" defer="defer"></script>
 </head>
 <body class="navigation-with-keyboard">
 <svg style="display: none;"><defs>
@@ -72,7 +72,7 @@ or the pipeline stops, and the pipeline waits behind it. A healthy status
 after a later success does not restore records that an earlier chunk
 discarded.</p>
 <p>The connector reports its health in the pipeline&#x27;s connector statistics:</p>
-<div class="table-scroll-container"><table><thead><tr><th>State</th><th>Health</th></tr></thead><tbody><tr><td>A chunk has retried for less than 10 seconds</td><td>Unchanged: a retry under load is no outage</td></tr><tr><td>A chunk has retried for 10 seconds or more</td><td>Unhealthy, with the cause of the retry</td></tr><tr><td>A chunk gave up</td><td>Unhealthy, with the error, until a later chunk lands</td></tr><tr><td>No chunk retries and the last chunk landed</td><td>Healthy</td></tr></tbody></table></div>
+<div class="table-scroll-container"><table><thead><tr><th>State</th><th>Health</th></tr></thead><tbody><tr><td>A chunk has retried for less than 10 seconds</td><td>Unchanged: a retry under load is no outage</td></tr><tr><td>A chunk has retried for 10 seconds or more</td><td>Unhealthy, with the cause of the retry</td></tr><tr><td>A chunk gave up</td><td>Healthy, if no other chunk retries. The lost records are a connector error.</td></tr><tr><td>No chunk retries and a chunk landed</td><td>Healthy</td></tr></tbody></table></div>
 <p>A pipeline stop ends every retry loop without a health report. The records
 of a chunk in flight at the stop are lost, since the connector is not fault
 tolerant; the stop is reported as a connector error and the records are not

@@ -12,8 +12,8 @@
 <meta name="color-scheme" content="only light">
 <link rel="icon" href="/img/favicon.ico" sizes="any">
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/css/styles.cd696ef9.css">
-<script src="/assets/js/runtime~main.417ef1bf.js" defer="defer"></script>
-<script src="/assets/js/main.780f8aa4.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.79709dde.js" defer="defer"></script>
+<script src="/assets/js/main.a065dfe2.js" defer="defer"></script>
 </head>
 <body class="navigation-with-keyboard">
 <svg style="display: none;"><defs>
@@ -26,6 +26,11 @@ about configuring input and output connectors.</p></div></div>
 <p>The Google Pub/Sub connector is used to consume a stream of changes to a SQL table from a Pub/Sub subscription.</p>
 <p>The Google Pub/Sub input connector does not yet support <a class="" href="/pipelines/fault-tolerance/">fault
 tolerance</a>.</p>
+<p>The connector acknowledges each message after it queues the message for the
+pipeline. Delivery is at least once: if an acknowledgment fails, Pub/Sub
+delivers the message again, and the pipeline can receive it twice. The
+connector logs a failed acknowledgment as a warning, and does not report it
+as an error, because no data is lost.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="configuration-options">Configuration options<a href="#configuration-options" class="hash-link" aria-label="Direct link to Configuration options" title="Direct link to Configuration options" translate="no">​</a></h2>
 <p>This connector supports four groups of configuration options:</p>
 <ol>

@@ -12,8 +12,8 @@
 <meta name="color-scheme" content="only light">
 <link rel="icon" href="/img/favicon.ico" sizes="any">
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/css/styles.cd696ef9.css">
-<script src="/assets/js/runtime~main.417ef1bf.js" defer="defer"></script>
-<script src="/assets/js/main.780f8aa4.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.79709dde.js" defer="defer"></script>
+<script src="/assets/js/main.a065dfe2.js" defer="defer"></script>
 </head>
 <body class="navigation-with-keyboard">
 <svg style="display: none;"><defs>
@@ -398,24 +398,6 @@ are not stable: a new release can change, remove, or reorder them
 without notice.  After a change of this option, the pipeline can fail
 to restart from a checkpoint, or it may need to
 <a class="" href="/pipelines/modifying/#bootstrapping">bootstrap</a>.</p></div></div>
-<p>If <code>FELDERA_FLAT_VARIANT</code> is set to <code>OFF</code>, the pipeline reverts to the
-previous runtime representation for values of type
-<a class="" href="/sql/json/#the-variant-type"><code>VARIANT</code></a>.
-The previous representation will be
-removed in a future release.  A user-defined
-function that takes or returns a <code>VARIANT</code> must be written against the
-representation the option selects; see
-<a class="" href="/sql/udf/"><code>feldera_sqllib::SqlVariant</code></a>.</p>
-<p>The storage formats of the two representations are not compatible.
-A pipeline that starts with the other representation does not find its
-checkpointed state; it reports the tables and views this affects and waits
-for approval before rebuilding them.</p>
-<p>To continue running a pipeline created with the legacy format
-from an old checkpoint, add the setting <code>SET FELDERA_FLAT_VARIANT = OFF;</code>
-to the SQL program before restarting.  This will enable the program to correctly
-read the old checkpoint representation.  Add it before the pipeline runs with
-the new representation: once the pipeline checkpoints, the old checkpoint is
-superseded, and setting the option no longer recovers that state.</p>
 <p><code>FELDERA_LAZY_UPSERT</code> if set to <code>ON</code>, the pipeline uses an optimized
 implementation for tables with a primary key.  This implementation
 does not support partial updates (JSON

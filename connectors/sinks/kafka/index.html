@@ -12,8 +12,8 @@
 <meta name="color-scheme" content="only light">
 <link rel="icon" href="/img/favicon.ico" sizes="any">
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/css/styles.cd696ef9.css">
-<script src="/assets/js/runtime~main.417ef1bf.js" defer="defer"></script>
-<script src="/assets/js/main.780f8aa4.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.79709dde.js" defer="defer"></script>
+<script src="/assets/js/main.a065dfe2.js" defer="defer"></script>
 </head>
 <body class="navigation-with-keyboard">
 <svg style="display: none;"><defs>
@@ -98,15 +98,16 @@ records, even if a checkpoint covers them. The connector reports these losses
 as errors. Shutdown does not
 guarantee delivery of records still in the non-fault-tolerant producer queue.</p>
 <p>The connector reports unhealthy when a pending message has waited at least
-10 seconds for delivery and no delivery completed in the last 10 seconds, or
-when a delivery fails. A slow broker that keeps acknowledging is not a stall,
+10 seconds for delivery and no delivery completed in the last 10 seconds. A
+delivery that fails loses the record, so the connector reports it as an
+error, and not in its health. A slow broker that keeps acknowledging is not a stall,
 however long its queue. This check also runs on a quiet connector with spare
 queue capacity and when statistics are disabled. Records purged from the
 producer queue when the pipeline stops count as delivery errors in the
 metrics but are not reported as connector errors.
 Enqueuing another message does not establish recovery. A successful delivery
-restores healthy status only if no other message is overdue and the producer
-has no fatal error. After a fatal error, fix the underlying broker or
+restores healthy status only if no other message is overdue. After a fatal
+error, the connector sends no more records. Fix the underlying broker or
 configuration problem and restart the pipeline. Broker connection failures
 during an outage are logged as warnings. They are not counted as connector
 errors, because the queued records are retained.</p>
@@ -137,9 +138,9 @@ can still commit. A refusal by the broker, for example a batch larger than the
 topic&#x27;s <code>max.message.bytes</code>, fails every record of the batch, so the connector
 cannot single out a record and drops nothing: it aborts and replays as after
 any other failure. When three aborts in a row, over at least five seconds,
-fail for a reason other than a delivery timeout, the connector reports a
-connector error once per transaction that names the reason, and keeps
-retrying. Besides a refused batch, this covers a revoked topic permission, a
+fail for a reason other than a delivery timeout, the connector adds the
+reason to its unhealthy status and keeps retrying. This is not an error,
+because the connector drops nothing. Besides a refused batch, this covers a revoked topic permission, a
 deleted topic, and a transaction whose output takes longer than
 <code>transaction.timeout.ms</code> to send and commit. For large steps, such as the
 first output after a snapshot, raise that option in the producer options, up
@@ -169,7 +170,11 @@ transaction again and commits. If another producer already committed the
 transaction, it skips the transaction, so that the transaction is not
 written twice.</li>
 </ol>
-<p>It reports a connector error for each replacement. The usual fatal error is a
+<p>It reports unhealthy for each replacement, with the cause, and healthy again
+after the next commit. A replacement is not an error, because it loses no
+records. If the connector skips a transaction that another producer
+committed, it reports an error, because it drops the records of that
+transaction. The usual fatal error is a
 fenced producer, which has two causes that the client reports with the same
 error. The report uses the transaction&#x27;s age to name the probable cause:</p>
 <div class="table-scroll-container"><table><thead><tr><th>Transaction open for</th><th>Probable cause</th><th>What to do</th></tr></thead><tbody><tr><td><code>transaction.timeout.ms</code> or more</td><td>The broker expired the transaction, for example during an outage.</td><td>Raise <code>transaction.timeout.ms</code> in the producer options, up to the broker&#x27;s <code>transaction.max.timeout.ms</code>.</td></tr><tr><td>Less than <code>transaction.timeout.ms</code></td><td>Another producer started with the same <code>transactional.id</code>.</td><td>Make sure that only one pipeline writes to the topic. See below.</td></tr></tbody></table></div>

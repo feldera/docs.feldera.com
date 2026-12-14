@@ -12,8 +12,8 @@
 <meta name="color-scheme" content="only light">
 <link rel="icon" href="/img/favicon.ico" sizes="any">
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/css/styles.cd696ef9.css">
-<script src="/assets/js/runtime~main.417ef1bf.js" defer="defer"></script>
-<script src="/assets/js/main.780f8aa4.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.79709dde.js" defer="defer"></script>
+<script src="/assets/js/main.a065dfe2.js" defer="defer"></script>
 </head>
 <body class="navigation-with-keyboard">
 <svg style="display: none;"><defs>
@@ -121,8 +121,11 @@ changed or disappeared, restore the file.</p>
 its <a class="" href="/api/#operation/get_pipeline_output_connector_status">status</a> and gives the cause. It also reports
 itself as unhealthy when a database call takes 30 seconds without an answer
 or an error. When the call returns, the connector reports itself as healthy
-again if no worker still has a failure or a slow call. When the connector
-drops a batch, the status gives the error. A successful batch clears the error.</p>
+again if no worker still has a failure or a slow call. A failure that the
+connector retries loses no rows, so it is not an error. When the connector
+drops a batch, it reports an error, because the rows of the batch are lost.
+At the end of each batch, dropped or not, no worker retries, so the connector
+reports itself as healthy.</p>
 <p>A pipeline that starts while the server or the pooler is unavailable fails at
 startup.</p>
 <p>Some errors recur on every attempt. A statement can exceed the server&#x27;s
@@ -147,7 +150,7 @@ stop without the checkpoint.</p>
 <p>With more than one thread, a failure drops the part of the batch that the
 failed thread had. The other threads commit their parts.</p>
 <p>The connector reports each error that drops a batch in its
-<a class="" href="/api/#operation/get_pipeline_output_connector_status">status</a>. The pipeline log also has the errors that
+<a class="" href="/api/#operation/get_pipeline_output_connector_status">status</a>. The pipeline log also has the failures that
 the connector recovered from.</p>
 <p>A <a class="" href="/connectors/completion-tokens/">completion token</a> is <code>complete</code> also when
 the connector dropped a batch. Check the status of the connector to find a
