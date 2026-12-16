@@ -10,7 +10,7 @@
     "license": {
       "name": "MIT OR Apache-2.0"
     },
-    "version": "0.397.0"
+    "version": "0.398.0"
   },
   "paths": {
     "/config/authentication": {
@@ -12783,6 +12783,12 @@
             "description": "Whether to include Kafka topic in the record metadata.\n\nWhen `true`, Kafka topic from which the message was read is available via the `CONNECTOR_METADATA()` function.\nSee <https://docs.feldera.com/connectors/sources/kafka#metadata> for details.",
             "nullable": true
           },
+          "initialization_timeout": {
+            "type": "string",
+            "description": "Maximum time to wait for the endpoint to reach a Kafka broker while it\nstarts, for example `60s`. The endpoint retries transient broker\nerrors until then. Unset selects the default,\n`DEFAULT_INITIALIZATION_TIMEOUT`.",
+            "default": "1m",
+            "nullable": true
+          },
           "lateness_unit_ms": {
             "type": "integer",
             "format": "int64",
@@ -13621,7 +13627,7 @@
         "properties": {
           "enable_output_buffer": {
             "type": "boolean",
-            "description": "Enable output buffering.\n\nThe output buffering mechanism allows decoupling the rate at which the pipeline\npushes changes to the output transport from the rate of input changes.\n\nBy default, output updates produced by the pipeline are pushed directly to\nthe output transport. Some destinations may prefer to receive updates in fewer\nbigger batches. For instance, when writing Parquet files, producing\none bigger file every few minutes is usually better than creating\nsmall files every few milliseconds.\n\nTo achieve such input/output decoupling, users can enable output buffering by\nsetting the `enable_output_buffer` flag to `true`.  When buffering is enabled, output\nupdates produced by the pipeline are consolidated in an internal buffer and are\npushed to the output transport when one of several conditions is satisfied:\n\n* data has been accumulated in the buffer for longer than\n`max_output_buffer_time`.\n* buffer size exceeds `max_output_buffer_size_records` records.\n\nThis flag is `false` by default.\n\nThe pipeline ignores this flag on a connector that gives exactly-once\noutput, such as `kafka_output` with the `exactly_once` fault tolerance\nmodel, because the buffer can join the output of transactions in a\ndifferent way after a restart.",
+            "description": "Enable output buffering.\n\nThe output buffering mechanism allows decoupling the rate at which the pipeline\npushes changes to the output transport from the rate of input changes.\n\nBy default, output updates produced by the pipeline are pushed directly to\nthe output transport. Some destinations may prefer to receive updates in fewer\nbigger batches. For instance, when writing Parquet files, producing\none bigger file every few minutes is usually better than creating\nsmall files every few milliseconds.\n\nTo achieve such input/output decoupling, users can enable output buffering by\nsetting the `enable_output_buffer` flag to `true`.  When buffering is enabled, output\nupdates produced by the pipeline are consolidated in an internal buffer and are\npushed to the output transport when one of several conditions is satisfied:\n\n* data has been accumulated in the buffer for longer than\n`max_output_buffer_time`.\n* buffer size exceeds `max_output_buffer_size_records` records.\n\nThis flag is `false` by default.\n\nThe pipeline ignores this flag on a connector that gives exactly-once\noutput, such as `kafka_output` with the `exactly_once` fault tolerance\nmodel, because the buffer can join the output of transactions in a\ndifferent way after a restart.\n\nWhen a pipeline with the `exactly_once` fault tolerance model starts\nagain and replays its journal, all connectors send the replayed output\nwithout the buffer, one batch for each transaction.",
             "default": false
           },
           "max_output_buffer_size_records": {

@@ -228,7 +228,7 @@ info:
     email: dev@feldera.com
   license:
     name: MIT OR Apache-2.0
-  version: 0.397.0
+  version: 0.398.0
 paths:
   /config/authentication:
     get:
@@ -18753,6 +18753,19 @@ components:
             See <https://docs.feldera.com/connectors/sources/kafka#metadata> for
             details.
           nullable: true
+        initialization_timeout:
+          type: string
+          description: >-
+            Maximum time to wait for the endpoint to reach a Kafka broker while
+            it
+
+            starts, for example `60s`. The endpoint retries transient broker
+
+            errors until then. Unset selects the default,
+
+            `DEFAULT_INITIALIZATION_TIMEOUT`.
+          default: 1m
+          nullable: true
         lateness_unit_ms:
           type: integer
           format: int64
@@ -19982,6 +19995,14 @@ components:
             model, because the buffer can join the output of transactions in a
 
             different way after a restart.
+
+
+            When a pipeline with the `exactly_once` fault tolerance model starts
+
+            again and replays its journal, all connectors send the replayed
+            output
+
+            without the buffer, one batch for each transaction.
           default: false
         max_output_buffer_size_records:
           type: integer

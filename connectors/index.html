@@ -12,8 +12,8 @@
 <meta name="color-scheme" content="only light">
 <link rel="icon" href="/img/favicon.ico" sizes="any">
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/css/styles.cd696ef9.css">
-<script src="/assets/js/runtime~main.79709dde.js" defer="defer"></script>
-<script src="/assets/js/main.a065dfe2.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.25fe63c6.js" defer="defer"></script>
+<script src="/assets/js/main.c54eb6e5.js" defer="defer"></script>
 </head>
 <body class="navigation-with-keyboard">
 <svg style="display: none;"><defs>
@@ -285,6 +285,12 @@ pipeline uses the <code>exactly_once</code> fault tolerance model, and logs a
 warning. With exactly-once output, the buffer can join the output of
 transactions in a different way after a restart, and the sink then gets
 duplicate records and loses deletes.</p>
+<p>When a pipeline with the <code>exactly_once</code> fault tolerance model starts again
+and replays its journal, all output connectors send the replayed output
+without the buffer, one batch for each transaction. A sink can already
+have a part of that output, and the buffer could cancel a delete with an
+insert that the sink already has. The buffer is in use again for the
+output that follows the replay.</p>
 </li>
 <li class="">
 <p><code>max_output_buffer_time</code> - Maximum time data is kept in the output
