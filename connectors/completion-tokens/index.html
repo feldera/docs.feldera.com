@@ -12,8 +12,8 @@
 <meta name="color-scheme" content="only light">
 <link rel="icon" href="/img/favicon.ico" sizes="any">
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/css/styles.cd696ef9.css">
-<script src="/assets/js/runtime~main.25fe63c6.js" defer="defer"></script>
-<script src="/assets/js/main.c54eb6e5.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.8f0d4fa0.js" defer="defer"></script>
+<script src="/assets/js/main.42818526.js" defer="defer"></script>
 </head>
 <body class="navigation-with-keyboard">
 <svg style="display: none;"><defs>
@@ -110,7 +110,9 @@ Without <a class="" href="/connectors/sinks/http/#query-parameters"><code>backpr
 connector drops chunks when the client falls behind, step chunks included, so
 a client that waits this way should open the stream with <code>backpressure=true</code>.
 A stream reports only the steps that end after it was opened, so a token that
-completed before that is covered by the first chunk of the next step.</p>
+completed before that is covered by the first chunk of the next step.
+When the pipeline stops, the connector sends no more of these chunks, so a
+stream can end without the chunk of its last step.</p>
 <p>In the Python SDK, <code>OutputHandler.wait_for_token(token)</code> blocks until a
 listener from <code>Pipeline.listen()</code> has buffered every change for the token.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="example">Example<a href="#example" class="hash-link" aria-label="Direct link to Example" title="Direct link to Example" translate="no">​</a></h2>

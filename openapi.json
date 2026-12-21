@@ -10,7 +10,7 @@
     "license": {
       "name": "MIT OR Apache-2.0"
     },
-    "version": "0.398.0"
+    "version": "0.399.0"
   },
   "paths": {
     "/config/authentication": {
@@ -5916,6 +5916,74 @@
         ]
       }
     },
+    "/v0/pipelines/{pipeline_name}/staged/diff": {
+      "get": {
+        "tags": [
+          "Pipeline Lifecycle"
+        ],
+        "summary": "Compute Staged Program Diff",
+        "description": "Required role: `read` or higher.\n\nCompute the diff between the active program and the staged program, without modifying or\nrestarting the pipeline. A start with the staged program from a checkpoint computes the same\ndiff.\n\nThe diff uses the stored output of the SQL compiler. It is available as soon as the SQL of the\nstaged program compiles, and it does not run the compiler.",
+        "operationId": "get_staged_program_diff",
+        "parameters": [
+          {
+            "name": "pipeline_name",
+            "in": "path",
+            "description": "Unique pipeline name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Diff successfully computed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PipelineDiff"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The change cannot be bootstrapped",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Pipeline with that name does not exist, it has no staged program, or the SQL of the active or the staged program is not compiled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JSON web token (JWT) or API key": []
+          }
+        ]
+      }
+    },
     "/v0/pipelines/{pipeline_name}/start": {
       "post": {
         "tags": [
@@ -6692,6 +6760,15 @@
             }
           },
           {
+            "name": "no_user_data",
+            "in": "query",
+            "description": "Set this option to true to remove data records (rows that the pipeline\nreads or writes) from connector errors in `stats.json`. The manager\nreplaces the whole message of each parse error and each encode error\nwith `Message removed because no_user_data is true.` It does the same\nfor a transport error, a fatal error, or a health description that\nquotes a record. It removes the `record` field from each error whose\nmessage it replaces. Other transport errors, fatal errors, and health\ndescriptions keep their text. They can contain values that an external\nsystem reports, such as a database error.\n\nThe manager leaves out `logs.txt`. The manifests keep only the HTTP\nstatus of a failed step. Other files can still contain records. The\noption applies to the data that this download collects and the data that\nthe manager collected earlier. The default is false.\n\nThe manager sends the header `feldera-no-user-data: true` when it\napplies the option. An older Feldera instance ignores the option. `fda`\nand the Python SDK then stop with an error and do not save the bundle.",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
             "name": "system_config",
             "in": "query",
             "description": "Whether to collect system configuration data (default: true)",
@@ -6722,6 +6799,14 @@
         "responses": {
           "200": {
             "description": "Support bundle containing diagnostic information",
+            "headers": {
+              "feldera-no-user-data": {
+                "schema": {
+                  "type": "boolean"
+                },
+                "description": "Present with the value `true` when the bundle was made with `no_user_data`."
+              }
+            },
             "content": {
               "application/zip": {
                 "schema": {
@@ -10237,6 +10322,11 @@
             "type": "string",
             "description": "Error message."
           },
+          "record": {
+            "type": "string",
+            "description": "The record that the error quotes.\n\n`message` contains the same text when the pipeline records the error.\nAfter a restore from a checkpoint, the two texts can be different,\nbecause the restore redacts and shortens each text separately. Other\nparts of `message` can also quote values from the record. The field\nis absent when the error quotes no record, when a redacted secret\ncrosses a limit of the record, and for an error that an older version\nstored.",
+            "nullable": true
+          },
           "tag": {
             "type": "string",
             "description": "Optional tag for the error.\n\nThe tag is used to group errors by their type.",
@@ -10720,6 +10810,41 @@
             "description": "Optional timestamp for the snapshot in the ISO-8601/RFC-3339 format, e.g.,\n\"2024-12-09T16:09:53+00:00\".\n\nWhen this option is set, the connector finds and opens the version of the table as of the\nspecified point in time (based on the server time recorded in the transaction log, not the\nevent time encoded in the data).  In the snapshot-taking modes it retrieves the snapshot\nof this version of the table.  In the log-following modes (`follow`,\n`snapshot_and_follow`, `cdc`) it follows transaction log records **after** this version.\n\nNote: at most one of `version` and `datetime` options can be specified.\nWhen neither of the two options is specified, the latest committed version of the table\nis used.",
             "nullable": true
           },
+          "delta_sharing_bearer_token": {
+            "type": "string",
+            "description": "Bearer token for the Delta Sharing server.\n\nThe connector sends this token with each request to the server and\ncannot renew it. Set exactly one of `delta_sharing_bearer_token`,\n`delta_sharing_token_file`, and `delta_sharing_token_endpoint`.",
+            "nullable": true
+          },
+          "delta_sharing_client_id": {
+            "type": "string",
+            "description": "OAuth client ID that the connector sends to\n`delta_sharing_token_endpoint`.",
+            "nullable": true
+          },
+          "delta_sharing_client_key": {
+            "type": "string",
+            "description": "Private key of the client certificate in PEM format, not encrypted.",
+            "nullable": true
+          },
+          "delta_sharing_client_pem": {
+            "type": "string",
+            "description": "Client certificate in PEM format, followed by its intermediate\ncertificates, if any.",
+            "nullable": true
+          },
+          "delta_sharing_endpoint": {
+            "type": "string",
+            "description": "URL of the Delta Sharing server.\n\nRequired when `uri` has the form\n`delta-sharing://<share>.<schema>.<table>`, and not valid otherwise.\nThis is the `endpoint` field of a sharing profile file. The URL must\nstart with `https://`.",
+            "nullable": true
+          },
+          "delta_sharing_token_endpoint": {
+            "type": "string",
+            "description": "URL of the OAuth token endpoint that issues access tokens for the\nDelta Sharing server.\n\nThe connector authenticates to this endpoint with the client\ncertificate in `delta_sharing_client_pem` (OAuth client credentials\nwith mutual TLS, RFC 8705), and sends the access token to the Delta\nSharing server as the bearer token. Requires `delta_sharing_client_id`,\n`delta_sharing_client_pem`, and `delta_sharing_client_key`. The URL\nmust start with `https://`.",
+            "nullable": true
+          },
+          "delta_sharing_token_file": {
+            "type": "string",
+            "description": "Path of a file that contains an OIDC token for the Delta Sharing\nserver, for example a projected Kubernetes service account token.\n\nThe connector reads the file again before each request to the server,\nand sends its contents as the bearer token.",
+            "nullable": true
+          },
           "end_version": {
             "type": "integer",
             "format": "int64",
@@ -10766,6 +10891,11 @@
             "type": "boolean",
             "description": "Don't read unused columns from the Delta table.\n\nWhen set to `true`, this option instructs the connector to avoid reading\ncolumns from the Delta table that are not used in any view definitions.\nTo be skipped, the columns must be either nullable or have default\nvalues. This can improve ingestion performance, especially for wide\ntables.\n\nNote: The simplest way to exclude unused columns is to omit them from the Feldera SQL table\ndeclaration. The connector reads an undeclared column only when its own configuration names\nit in `filter`, `snapshot_filter`, `cdc_order_by`, or `cdc_delete_filter`.\nAdditionally, the SQL compiler emits warnings for declared but unused columns—use these as\na guide to optimize your schema."
           },
+          "snapshot_chunk_size": {
+            "type": "string",
+            "description": "Minimum total size of the data files, such as `\"1Gi\"`, that the\nconnector reads between two resume points of the initial snapshot.\nThe size is that of the files in storage, not of the rows in memory.\n\nWhen `timestamp_column` and `distributed` are not set, the connector\nreads the snapshot in groups of data files, and records the position\nafter each group. With `transaction_mode` `none`, a pipeline that\nrestarts from a checkpoint continues from that position, not from the\nstart. In another transaction mode, the connector uses groups only if\nthe pipeline can resume an open transaction after a restart, and then\nall the groups read into one transaction. Otherwise, it reads the\nsnapshot in one query. A group holds at least `scan_parallelism` files,\nso that the files of one group are read in parallel. A snapshot has at\nmost 1,000 groups, so a group of a large table can be larger than this\nsize. When all the files fit in one group, the connector reads the\nsnapshot in one query. Default: `\"10Gi\"`.",
+            "nullable": true
+          },
           "snapshot_filter": {
             "type": "string",
             "description": "Optional snapshot filter.\n\nThis option is only valid in a mode that takes an initial snapshot: `snapshot`\nor `snapshot_and_follow`.\n\nWhen specified, only rows that satisfy the filter condition are included in the\nsnapshot.  The condition must be a valid SQL Boolean expression that can be used in\nthe `where` clause of the `select * from snapshot where ...` query.\n\nUnlike the `filter` option, which applies to all records retrieved from the table, this\nfilter only applies to rows in the initial snapshot of the table.\nFor instance, it can be used to specify the range of event times to include in the snapshot,\ne.g.: `ts BETWEEN TIMESTAMP '2005-01-01 00:00:00' AND TIMESTAMP '2010-12-31 23:59:59'`.\n\nThis option can be used together with the `filter` option. During the initial snapshot,\nonly rows that satisfy both `filter` and `snapshot_filter` are retrieved from the Delta table.\nWhen subsequently following changes in the the transaction log (`mode = snapshot_and_follow`),\nall rows that meet the `filter` condition are ingested, regardless of `snapshot_filter`.",
@@ -10786,7 +10916,7 @@
           "verbose": {
             "type": "integer",
             "format": "int32",
-            "description": "Enable verbose logging.\n\nWhen enabled, the connector will log detailed information at INFO level.\n\nSupported values:\n* 0 - no verbose logging\n* 1 - log all Delta log entries in the log-following modes.\n* >1 - reserved for future use",
+            "description": "Enable verbose logging.\n\nSupported values:\n* 0 - no verbose logging\n* 1 - log all Delta log entries in the log-following modes: the table\nversion and the number of actions at INFO level, and the start of\neach action at DEBUG level. An action names a data file and holds\nits statistics, which are data of the table.\n* >1 - reserved for future use",
             "minimum": 0
           },
           "version": {
@@ -12951,6 +13081,11 @@
               "type": "string"
             }
           },
+          "ignore_unknown_last_transaction": {
+            "type": "boolean",
+            "description": "Replay output even when the connector cannot find which transactions\nit already wrote.\n\nOn startup, the connector reads the last message of each partition to\nfind the last committed transaction. If retention, or a deletion of\nrecords, emptied the topic, that information is gone. If the pipeline\nthen replays transactions from its journal, the connector cannot tell\nwhether it wrote them before, so by default it stops with a fatal\nerror. Set this to `true` to write the replayed transactions anyway,\nwhich can write some of them a second time.",
+            "default": false
+          },
           "producer_options": {
             "type": "object",
             "description": "Options passed to `rdkafka` for producers only, as documented at\n[`librdkafka`\noptions](https://github.com/edenhill/librdkafka/blob/master/CONFIGURATION.md).\n\nThese options override `kafka_options` for producers, and may be empty.",
@@ -15083,6 +15218,52 @@
         ],
         "description": "Postgres CDC input connector configuration.\n\nUses logical replication to capture ongoing changes from a Postgres database.\nRequires a pre-created publication. Automatic source migrations require a\nsuperuser; with administrator-installed source objects and\n`run_source_migrations = false`, a replication role with the documented\nsource-table and etl state-store privileges can be used instead.\nTables must have primary keys and `REPLICA IDENTITY FULL` is recommended\nfor UPDATE/DELETE support."
       },
+      "PostgresColumnInsert": {
+        "type": "string",
+        "description": "The value of an extra column in a row that the connector inserts.",
+        "enum": [
+          "default"
+        ]
+      },
+      "PostgresColumnUpdate": {
+        "type": "string",
+        "description": "The value of an extra column in a row that the connector updates.",
+        "enum": [
+          "default"
+        ]
+      },
+      "PostgresExtraColumn": {
+        "oneOf": [
+          {
+            "type": "string",
+            "description": "A column whose value is supplied by the `set_extra_columns` command."
+          },
+          {
+            "$ref": "#/components/schemas/PostgresExtraColumnPolicy"
+          }
+        ],
+        "description": "A PostgreSQL column that is not part of the output view.\n\nThe configuration accepts two forms:\n\n- A string, such as `\"batch_label\"`, names a column whose value the\n`set_extra_columns` connector command supplies while the pipeline runs.\n- An object, such as `{\"name\": \"updated_at\", \"on_update\": \"default\"}`,\nnames a column that PostgreSQL populates according to a fixed policy."
+      },
+      "PostgresExtraColumnPolicy": {
+        "type": "object",
+        "description": "How PostgreSQL populates a column that is not part of the output view.",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The name of the PostgreSQL column."
+          },
+          "on_insert": {
+            "$ref": "#/components/schemas/PostgresColumnInsert"
+          },
+          "on_update": {
+            "$ref": "#/components/schemas/PostgresColumnUpdate"
+          }
+        },
+        "additionalProperties": false
+      },
       "PostgresReaderConfig": {
         "allOf": [
           {
@@ -15227,9 +15408,9 @@
               "extra_columns": {
                 "type": "array",
                 "items": {
-                  "type": "string"
+                  "$ref": "#/components/schemas/PostgresExtraColumn"
                 },
-                "description": "The names of the extra columns in the Postgres table that are not part of the view schema.\n\nThese connector can write user-defined values, configured using the `set_extra_columns` connector command,\nto these columns."
+                "description": "The columns of the PostgreSQL table that are not part of the view schema.\n\nA string names a column to which the connector writes a user-defined\nvalue, configured using the `set_extra_columns` connector command.\n\nAn object names a column that PostgreSQL populates. For example,\n`{\"name\": \"updated_at\", \"on_update\": \"default\"}` omits `updated_at`\nfrom every insert and sets it to `DEFAULT` on every update, so that\nPostgreSQL evaluates the column's default in both cases. Objects are\nsupported only in `materialized` mode."
               },
               "max_buffer_size": {
                 "type": "string",

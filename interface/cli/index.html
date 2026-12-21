@@ -12,8 +12,8 @@
 <meta name="color-scheme" content="only light">
 <link rel="icon" href="/img/favicon.ico" sizes="any">
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/css/styles.cd696ef9.css">
-<script src="/assets/js/runtime~main.25fe63c6.js" defer="defer"></script>
-<script src="/assets/js/main.c54eb6e5.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.8f0d4fa0.js" defer="defer"></script>
+<script src="/assets/js/main.42818526.js" defer="defer"></script>
 </head>
 <body class="navigation-with-keyboard">
 <svg style="display: none;"><defs>
@@ -110,6 +110,21 @@ same invocation is rejected by <code>fda</code>.</p>
 <div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#E9E6DF;--prism-background-color:#0F100E"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#E9E6DF;background-color:#0F100E"><code class="codeBlockLines_e6Vv"><span class="token-line" style="color:#E9E6DF"><span class="token plain">fda logs p1</span><br></span></code></pre></div></div>
 <p>Download the support bundle for <code>p1</code>:</p>
 <div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#E9E6DF;--prism-background-color:#0F100E"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#E9E6DF;background-color:#0F100E"><code class="codeBlockLines_e6Vv"><span class="token-line" style="color:#E9E6DF"><span class="token plain">fda support-bundle p1</span><br></span></code></pre></div></div>
+<p>Add <code>--no-user-data</code> when connector errors can quote data records (rows that
+the pipeline reads or writes). In <code>stats.json</code>, the manager replaces the
+whole message of each parse error and each encode error with
+<code>Message removed because no_user_data is true.</code> It does the same for a transport
+error, a fatal error, or a health description that quotes a record. It removes
+the <code>record</code> field from each error whose message it replaces. Other transport
+errors, fatal errors, and health descriptions keep their text. They can contain
+values that an external system reports, such as a database error.</p>
+<p>The manager leaves out <code>logs.txt</code>. The manifests keep only the HTTP status of a
+failed step. The option applies to the data that this download collects and the
+data that the manager collected earlier. Other files can still contain records.
+For example, SQL runtime errors in <code>pipeline_events.json</code> and
+<code>pipeline_config.json</code> can contain records.</p>
+<p>An older Feldera instance ignores the option. <code>fda</code> and the Python SDK then
+stop with an error and do not save the bundle.</p>
 <p>Shutdown and delete the pipeline <code>p1</code>:</p>
 <div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#E9E6DF;--prism-background-color:#0F100E"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#E9E6DF;background-color:#0F100E"><code class="codeBlockLines_e6Vv"><span class="token-line" style="color:#E9E6DF"><span class="token plain">fda shutdown p1</span><br></span><span class="token-line" style="color:#E9E6DF"><span class="token plain">fda delete p1</span><br></span></code></pre></div></div>
 <p>Execute <a class="" href="/sql/ad-hoc/">ad-hoc SQL query</a>:</p>

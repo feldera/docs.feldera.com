@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>feldera.pipeline &mdash; Feldera Python SDK 0.398.0 documentation</title>
+  <title>feldera.pipeline &mdash; Feldera Python SDK 0.399.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=19f00094" />
       <link rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Geist+Mono:wght@400;500;600&display=swap" />
@@ -16,7 +16,7 @@
   
         <script src="../../_static/jquery.js?v=5d32c60e"></script>
         <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-        <script src="../../_static/documentation_options.js?v=5514ef28"></script>
+        <script src="../../_static/documentation_options.js?v=24c1a571"></script>
         <script src="../../_static/doctools.js?v=9a2dae69"></script>
         <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../_static/js/theme.js"></script>
@@ -46,7 +46,7 @@
     <nav data-toggle="wy-nav-shift" class="wy-nav-side">
       <div class="wy-side-scroll">
         <div class="wy-side-nav-search" >
-  <p class="fd-side-label">Python SDK · 0.398.0</p>
+  <p class="fd-side-label">Python SDK · 0.399.0</p>
   
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
@@ -2753,6 +2753,7 @@
         <span class="n">stats</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
         <span class="n">pipeline_config</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
         <span class="n">source_code</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+        <span class="n">no_user_data</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
         <span class="n">system_config</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
         <span class="n">dataflow_graph</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
         <span class="n">pipeline_events</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
@@ -2781,6 +2782,10 @@
 <span class="sd">            excerpts in the compiler messages from the pipeline configuration.</span>
 <span class="sd">            The dataflow graph is a separate item, controlled by</span>
 <span class="sd">            ``dataflow_graph``.</span>
+<span class="sd">        :param no_user_data: Replace connector error messages that can quote data</span>
+<span class="sd">            records with a fixed text, and leave out the log. Other files can still</span>
+<span class="sd">            contain records. Raises FelderaError if the instance does not support</span>
+<span class="sd">            the option.</span>
 <span class="sd">        :param system_config: Whether to collect system configuration data (default: True)</span>
 <span class="sd">        :param dataflow_graph: Whether to collect dataflow graph (default: True)</span>
 <span class="sd">        :param pipeline_events: Whether to collect pipeline monitor events (default: True)</span>
@@ -2808,6 +2813,8 @@
             <span class="n">params</span><span class="p">[</span><span class="s2">&quot;pipeline_config&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="s2">&quot;false&quot;</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">source_code</span><span class="p">:</span>
             <span class="n">params</span><span class="p">[</span><span class="s2">&quot;source_code&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="s2">&quot;false&quot;</span>
+        <span class="k">if</span> <span class="n">no_user_data</span><span class="p">:</span>
+            <span class="n">params</span><span class="p">[</span><span class="s2">&quot;no_user_data&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="s2">&quot;true&quot;</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">system_config</span><span class="p">:</span>
             <span class="n">params</span><span class="p">[</span><span class="s2">&quot;system_config&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="s2">&quot;false&quot;</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">dataflow_graph</span><span class="p">:</span>

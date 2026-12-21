@@ -228,7 +228,7 @@ info:
     email: dev@feldera.com
   license:
     name: MIT OR Apache-2.0
-  version: 0.398.0
+  version: 0.399.0
 paths:
   /config/authentication:
     get:
@@ -8644,6 +8644,112 @@ paths:
             response = requests.patch(url, json=payload, headers=headers)
 
             print(response.text)
+  /v0/pipelines/{pipeline_name}/staged/diff:
+    get:
+      tags:
+        - Pipeline Lifecycle
+      summary: Compute Staged Program Diff
+      description: >-
+        Required role: `read` or higher.
+
+
+        Compute the diff between the active program and the staged program,
+        without modifying or
+
+        restarting the pipeline. A start with the staged program from a
+        checkpoint computes the same
+
+        diff.
+
+
+        The diff uses the stored output of the SQL compiler. It is available as
+        soon as the SQL of the
+
+        staged program compiles, and it does not run the compiler.
+      operationId: get_staged_program_diff
+      parameters:
+        - name: pipeline_name
+          in: path
+          description: Unique pipeline name
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Diff successfully computed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PipelineDiff'
+        '400':
+          description: The change cannot be bootstrapped
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: >-
+            Pipeline with that name does not exist, it has no staged program, or
+            the SQL of the active or the staged program is not compiled
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+        - JSON web token (JWT) or API key: []
+      x-codeSamples:
+        - lang: Shell
+          label: cURL
+          source: |-
+            curl --request GET \
+                 --url http://127.0.0.1:8080/v0/pipelines/{pipeline_name}/staged/diff \
+                 --header 'accept: application/json' \
+                 --header 'authorization: Bearer <API_KEY>'
+        - lang: JavaScript
+          label: Node
+          source: >-
+            const url =
+            'http://127.0.0.1:8080/v0/pipelines/{pipeline_name}/staged/diff';
+
+            const options = {
+              method: 'GET',
+              headers: {accept: 'application/json', authorization: 'Bearer <API_KEY>'}
+            };
+
+
+            fetch(url, options)
+              .then(res => res.json())
+              .then(json => console.log(json))
+              .catch(err => console.error(err));
+        - lang: Go
+          label: Go
+          source: "package main\n\nimport (\n\t\"fmt\"\n\t\"net/http\"\n\t\"io\"\n)\n\nfunc main() {\n\n\turl := \"http://127.0.0.1:8080/v0/pipelines/{pipeline_name}/staged/diff\"\n\n\treq, _ := http.NewRequest(\"GET\", url, nil)\n\n\treq.Header.Add(\"accept\", \"application/json\")\n\treq.Header.Add(\"authorization\", \"Bearer <API_KEY>\")\n\n\tres, _ := http.DefaultClient.Do(req)\n\n\tdefer res.Body.Close()\n\tbody, _ := io.ReadAll(res.Body)\n\n\tfmt.Println(string(body))\n\n}"
+        - lang: Python
+          label: Python
+          source: >-
+            import requests
+
+
+            url =
+            "http://127.0.0.1:8080/v0/pipelines/{pipeline_name}/staged/diff"
+
+
+            headers = {
+                "accept": "application/json",
+                "authorization": "Bearer <API_KEY>"
+            }
+
+
+            response = requests.get(url, headers=headers)
+
+
+            print(response.text)
   /v0/pipelines/{pipeline_name}/start:
     post:
       tags:
@@ -9727,6 +9833,52 @@ paths:
           required: false
           schema:
             type: boolean
+        - name: no_user_data
+          in: query
+          description: >-
+            Set this option to true to remove data records (rows that the
+            pipeline
+
+            reads or writes) from connector errors in `stats.json`. The manager
+
+            replaces the whole message of each parse error and each encode error
+
+            with `Message removed because no_user_data is true.` It does the
+            same
+
+            for a transport error, a fatal error, or a health description that
+
+            quotes a record. It removes the `record` field from each error whose
+
+            message it replaces. Other transport errors, fatal errors, and
+            health
+
+            descriptions keep their text. They can contain values that an
+            external
+
+            system reports, such as a database error.
+
+
+            The manager leaves out `logs.txt`. The manifests keep only the HTTP
+
+            status of a failed step. Other files can still contain records. The
+
+            option applies to the data that this download collects and the data
+            that
+
+            the manager collected earlier. The default is false.
+
+
+            The manager sends the header `feldera-no-user-data: true` when it
+
+            applies the option. An older Feldera instance ignores the option.
+            `fda`
+
+            and the Python SDK then stop with an error and do not save the
+            bundle.
+          required: false
+          schema:
+            type: boolean
         - name: system_config
           in: query
           description: 'Whether to collect system configuration data (default: true)'
@@ -9750,6 +9902,13 @@ paths:
       responses:
         '200':
           description: Support bundle containing diagnostic information
+          headers:
+            feldera-no-user-data:
+              schema:
+                type: boolean
+              description: >-
+                Present with the value `true` when the bundle was made with
+                `no_user_data`.
           content:
             application/zip:
               schema:
@@ -14499,6 +14658,28 @@ components:
         message:
           type: string
           description: Error message.
+        record:
+          type: string
+          description: >-
+            The record that the error quotes.
+
+
+            `message` contains the same text when the pipeline records the
+            error.
+
+            After a restore from a checkpoint, the two texts can be different,
+
+            because the restore redacts and shortens each text separately. Other
+
+            parts of `message` can also quote values from the record. The field
+
+            is absent when the error quotes no record, when a redacted secret
+
+            crosses a limit of the record, and for an error that an older
+            version
+
+            stored.
+          nullable: true
         tag:
           type: string
           description: |-
@@ -15096,6 +15277,75 @@ components:
 
             is used.
           nullable: true
+        delta_sharing_bearer_token:
+          type: string
+          description: |-
+            Bearer token for the Delta Sharing server.
+
+            The connector sends this token with each request to the server and
+            cannot renew it. Set exactly one of `delta_sharing_bearer_token`,
+            `delta_sharing_token_file`, and `delta_sharing_token_endpoint`.
+          nullable: true
+        delta_sharing_client_id:
+          type: string
+          description: |-
+            OAuth client ID that the connector sends to
+            `delta_sharing_token_endpoint`.
+          nullable: true
+        delta_sharing_client_key:
+          type: string
+          description: Private key of the client certificate in PEM format, not encrypted.
+          nullable: true
+        delta_sharing_client_pem:
+          type: string
+          description: |-
+            Client certificate in PEM format, followed by its intermediate
+            certificates, if any.
+          nullable: true
+        delta_sharing_endpoint:
+          type: string
+          description: |-
+            URL of the Delta Sharing server.
+
+            Required when `uri` has the form
+            `delta-sharing://<share>.<schema>.<table>`, and not valid otherwise.
+            This is the `endpoint` field of a sharing profile file. The URL must
+            start with `https://`.
+          nullable: true
+        delta_sharing_token_endpoint:
+          type: string
+          description: >-
+            URL of the OAuth token endpoint that issues access tokens for the
+
+            Delta Sharing server.
+
+
+            The connector authenticates to this endpoint with the client
+
+            certificate in `delta_sharing_client_pem` (OAuth client credentials
+
+            with mutual TLS, RFC 8705), and sends the access token to the Delta
+
+            Sharing server as the bearer token. Requires
+            `delta_sharing_client_id`,
+
+            `delta_sharing_client_pem`, and `delta_sharing_client_key`. The URL
+
+            must start with `https://`.
+          nullable: true
+        delta_sharing_token_file:
+          type: string
+          description: >-
+            Path of a file that contains an OIDC token for the Delta Sharing
+
+            server, for example a projected Kubernetes service account token.
+
+
+            The connector reads the file again before each request to the
+            server,
+
+            and sends its contents as the bearer token.
+          nullable: true
         end_version:
           type: integer
           format: int64
@@ -15269,6 +15519,46 @@ components:
             unused columns—use these as
 
             a guide to optimize your schema.
+        snapshot_chunk_size:
+          type: string
+          description: >-
+            Minimum total size of the data files, such as `"1Gi"`, that the
+
+            connector reads between two resume points of the initial snapshot.
+
+            The size is that of the files in storage, not of the rows in memory.
+
+
+            When `timestamp_column` and `distributed` are not set, the connector
+
+            reads the snapshot in groups of data files, and records the position
+
+            after each group. With `transaction_mode` `none`, a pipeline that
+
+            restarts from a checkpoint continues from that position, not from
+            the
+
+            start. In another transaction mode, the connector uses groups only
+            if
+
+            the pipeline can resume an open transaction after a restart, and
+            then
+
+            all the groups read into one transaction. Otherwise, it reads the
+
+            snapshot in one query. A group holds at least `scan_parallelism`
+            files,
+
+            so that the files of one group are read in parallel. A snapshot has
+            at
+
+            most 1,000 groups, so a group of a large table can be larger than
+            this
+
+            size. When all the files fit in one group, the connector reads the
+
+            snapshot in one query. Default: `"10Gi"`.
+          nullable: true
         snapshot_filter:
           type: string
           description: >-
@@ -15387,15 +15677,18 @@ components:
             Enable verbose logging.
 
 
-            When enabled, the connector will log detailed information at INFO
-            level.
-
-
             Supported values:
 
             * 0 - no verbose logging
 
-            * 1 - log all Delta log entries in the log-following modes.
+            * 1 - log all Delta log entries in the log-following modes: the
+            table
+
+            version and the number of actions at INFO level, and the start of
+
+            each action at DEBUG level. An action names a data file and holds
+
+            its statistics, which are data of the table.
 
             * >1 - reserved for future use
           minimum: 0
@@ -19111,6 +19404,31 @@ components:
           default: {}
           additionalProperties:
             type: string
+        ignore_unknown_last_transaction:
+          type: boolean
+          description: >-
+            Replay output even when the connector cannot find which transactions
+
+            it already wrote.
+
+
+            On startup, the connector reads the last message of each partition
+            to
+
+            find the last committed transaction. If retention, or a deletion of
+
+            records, emptied the topic, that information is gone. If the
+            pipeline
+
+            then replays transactions from its journal, the connector cannot
+            tell
+
+            whether it wrote them before, so by default it stops with a fatal
+
+            error. Set this to `true` to write the replayed transactions anyway,
+
+            which can write some of them a second time.
+          default: false
         producer_options:
           type: object
           description: >-
@@ -21745,6 +22063,48 @@ components:
 
         for UPDATE/DELETE support.
       x-readme-ref-name: PostgresCdcReaderConfig
+    PostgresColumnInsert:
+      type: string
+      description: The value of an extra column in a row that the connector inserts.
+      enum:
+        - default
+      x-readme-ref-name: PostgresColumnInsert
+    PostgresColumnUpdate:
+      type: string
+      description: The value of an extra column in a row that the connector updates.
+      enum:
+        - default
+      x-readme-ref-name: PostgresColumnUpdate
+    PostgresExtraColumn:
+      oneOf:
+        - type: string
+          description: A column whose value is supplied by the `set_extra_columns` command.
+        - $ref: '#/components/schemas/PostgresExtraColumnPolicy'
+      description: |-
+        A PostgreSQL column that is not part of the output view.
+
+        The configuration accepts two forms:
+
+        - A string, such as `"batch_label"`, names a column whose value the
+        `set_extra_columns` connector command supplies while the pipeline runs.
+        - An object, such as `{"name": "updated_at", "on_update": "default"}`,
+        names a column that PostgreSQL populates according to a fixed policy.
+      x-readme-ref-name: PostgresExtraColumn
+    PostgresExtraColumnPolicy:
+      type: object
+      description: How PostgreSQL populates a column that is not part of the output view.
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          description: The name of the PostgreSQL column.
+        on_insert:
+          $ref: '#/components/schemas/PostgresColumnInsert'
+        on_update:
+          $ref: '#/components/schemas/PostgresColumnUpdate'
+      additionalProperties: false
+      x-readme-ref-name: PostgresExtraColumnPolicy
     PostgresReaderConfig:
       allOf:
         - type: object
@@ -21934,16 +22294,31 @@ components:
             extra_columns:
               type: array
               items:
-                type: string
+                $ref: '#/components/schemas/PostgresExtraColumn'
               description: >-
-                The names of the extra columns in the Postgres table that are
-                not part of the view schema.
+                The columns of the PostgreSQL table that are not part of the
+                view schema.
 
 
-                These connector can write user-defined values, configured using
-                the `set_extra_columns` connector command,
+                A string names a column to which the connector writes a
+                user-defined
 
-                to these columns.
+                value, configured using the `set_extra_columns` connector
+                command.
+
+
+                An object names a column that PostgreSQL populates. For example,
+
+                `{"name": "updated_at", "on_update": "default"}` omits
+                `updated_at`
+
+                from every insert and sets it to `DEFAULT` on every update, so
+                that
+
+                PostgreSQL evaluates the column's default in both cases. Objects
+                are
+
+                supported only in `materialized` mode.
             max_buffer_size:
               type: string
               description: >-
