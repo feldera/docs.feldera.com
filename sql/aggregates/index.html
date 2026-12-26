@@ -12,8 +12,8 @@
 <meta name="color-scheme" content="only light">
 <link rel="icon" href="/img/favicon.ico" sizes="any">
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/css/styles.cd696ef9.css">
-<script src="/assets/js/runtime~main.6186be4b.js" defer="defer"></script>
-<script src="/assets/js/main.4ad29b9c.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.052434fe.js" defer="defer"></script>
+<script src="/assets/js/main.b6ae4203.js" defer="defer"></script>
 </head>
 <body class="navigation-with-keyboard">
 <svg style="display: none;"><defs>
@@ -64,7 +64,7 @@ other rows are discarded. For example:</p>
 <p>In addition, the following two constructors act as aggregates:</p>
 <a id="array"></a>
 <a id="map"></a>
-<div class="table-scroll-container"><table><thead><tr><th>Constructor</th><th>Description</th><th>Example</th></tr></thead><tbody><tr><td><code>ARRAY(sub-query)</code></td><td>Creates an array from the result of a sub-query. If the subquery returns a tuple, the array will be an array of tuples.</td><td><code>SELECT ARRAY(SELECT empno FROM emp)</code> or <code>SELECT ARRAY(SELECT empno, dept FROM emp)</code></td></tr><tr><td><code>MAP(sub-query)</code></td><td>Creates a map from the result of a sub-query that returns two columns. If multiple entries have the same key, the largest value wins. A <code>NULL</code> key is <a class="" href="/sql/map/#null-map-keys">deprecated</a>.</td><td><code>SELECT MAP(SELECT empno, deptno FROM emp)</code></td></tr></tbody></table></div>
+<div class="table-scroll-container"><table><thead><tr><th>Constructor</th><th>Description</th><th>Example</th></tr></thead><tbody><tr><td><code>ARRAY(sub-query)</code></td><td>Creates an array from the result of a sub-query. If the subquery returns a tuple, the array will be an array of tuples. If the subquery has an <code>ORDER BY</code> clause, the array elements are in that order.</td><td><code>SELECT ARRAY(SELECT empno FROM emp)</code> or <code>SELECT ARRAY(SELECT empno, dept FROM emp)</code></td></tr><tr><td><code>MAP(sub-query)</code></td><td>Creates a map from the result of a sub-query that returns two columns. If multiple entries have the same key, the largest value wins. A <code>NULL</code> key is <a class="" href="/sql/map/#null-map-keys">deprecated</a>.</td><td><code>SELECT MAP(SELECT empno, deptno FROM emp)</code></td></tr></tbody></table></div>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="window-aggregate-functions">Window aggregate functions<a href="#window-aggregate-functions" class="hash-link" aria-label="Direct link to Window aggregate functions" title="Direct link to Window aggregate functions" translate="no">​</a></h2>
 <p>A <code>SELECT</code> expression in the <a class="" href="/sql/grammar/">SQL grammar</a> can also
 contain a <a class="" href="/sql/grammar/#window-aggregates">window aggregate function</a>.

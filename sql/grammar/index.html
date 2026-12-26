@@ -12,8 +12,8 @@
 <meta name="color-scheme" content="only light">
 <link rel="icon" href="/img/favicon.ico" sizes="any">
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/css/styles.cd696ef9.css">
-<script src="/assets/js/runtime~main.6186be4b.js" defer="defer"></script>
-<script src="/assets/js/main.4ad29b9c.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.052434fe.js" defer="defer"></script>
+<script src="/assets/js/main.b6ae4203.js" defer="defer"></script>
 </head>
 <body class="navigation-with-keyboard">
 <svg style="display: none;"><defs>
@@ -153,6 +153,10 @@ queries are documented in <a class="" href="/sql/recursion/">this section</a>.</
 <a id="setop"></a>
 <div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#E9E6DF;--prism-background-color:#0F100E"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#E9E6DF;background-color:#0F100E"><code class="codeBlockLines_e6Vv"><span class="token-line" style="color:#E9E6DF"><span class="token plain">query</span><br></span><span class="token-line" style="color:#E9E6DF"><span class="token plain">  :   values</span><br></span><span class="token-line" style="color:#E9E6DF"><span class="token plain">  |   WITH withItem [ , withItem ]* query</span><br></span><span class="token-line" style="color:#E9E6DF"><span class="token plain">  |   {</span><br></span><span class="token-line" style="color:#E9E6DF"><span class="token plain">          select</span><br></span><span class="token-line" style="color:#E9E6DF"><span class="token plain">      |   selectWithoutFrom</span><br></span><span class="token-line" style="color:#E9E6DF"><span class="token plain">      |   selectWithExclude</span><br></span><span class="token-line" style="color:#E9E6DF"><span class="token plain">      |   selectWithReplace</span><br></span><span class="token-line" style="color:#E9E6DF"><span class="token plain">      |   query UNION [ ALL | DISTINCT ] query</span><br></span><span class="token-line" style="color:#E9E6DF"><span class="token plain">      |   query EXCEPT [ ALL | DISTINCT ] query</span><br></span><span class="token-line" style="color:#E9E6DF"><span class="token plain">      |   query MINUS [ ALL | DISTINCT ] query</span><br></span><span class="token-line" style="color:#E9E6DF"><span class="token plain">      |   query INTERSECT [ ALL | DISTINCT ] query</span><br></span><span class="token-line" style="color:#E9E6DF"><span class="token plain">      }</span><br></span><span class="token-line" style="color:#E9E6DF"><span class="token plain">      [ ORDER BY { ALL [ ASC | DESC ] [ NULLS FIRST | NULLS LAST ] | orderItem [, orderItem]* } ]</span><br></span><span class="token-line" style="color:#E9E6DF"><span class="token plain">      [ LIMIT [ start, ] { count | ALL } ]</span><br></span><span class="token-line" style="color:#E9E6DF"><span class="token plain">      [ OFFSET start [ { ROW | ROWS } ] ]</span><br></span><span class="token-line" style="color:#E9E6DF"><span class="token plain">      [ FETCH { FIRST | NEXT } [ count ] { ROW | ROWS } ONLY ]</span><br></span><span class="token-line" style="color:#E9E6DF"><span class="token plain" style="display:inline-block"></span><br></span><span class="token-line" style="color:#E9E6DF"><span class="token plain" style="display:inline-block"></span><br></span><span class="token-line" style="color:#E9E6DF"><span class="token plain">withItem</span><br></span><span class="token-line" style="color:#E9E6DF"><span class="token plain">  :   name</span><br></span><span class="token-line" style="color:#E9E6DF"><span class="token plain">      [ &#x27;(&#x27; column [, column ]* &#x27;)&#x27; ]</span><br></span><span class="token-line" style="color:#E9E6DF"><span class="token plain">      AS &#x27;(&#x27; query &#x27;)&#x27;</span><br></span></code></pre></div></div>
 <p><code>MINUS</code> is equivalent to <code>EXCEPT</code>.</p>
+<p>A <code>LIMIT</code>, <code>OFFSET</code>, or <code>FETCH</code> value with a fractional part is
+truncated to an integer, as in a <a class="" href="/sql/casts/">cast</a> to an integer type.
+For example, <code>LIMIT 2.5</code> is equivalent to <code>LIMIT 2</code>, <code>OFFSET 3.9</code> is
+equivalent to <code>OFFSET 3</code>, and <code>LIMIT 0.5</code> returns no rows.</p>
 <a id="values"></a>
 <div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#E9E6DF;--prism-background-color:#0F100E"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#E9E6DF;background-color:#0F100E"><code class="codeBlockLines_e6Vv"><span class="token-line" style="color:#E9E6DF"><span class="token plain">values</span><br></span><span class="token-line" style="color:#E9E6DF"><span class="token plain">  :   { VALUES | VALUE } expression [, expression ]*</span><br></span><span class="token-line" style="color:#E9E6DF"><span class="token plain" style="display:inline-block"></span><br></span><span class="token-line" style="color:#E9E6DF"><span class="token plain">select</span><br></span><span class="token-line" style="color:#E9E6DF"><span class="token plain">  :   SELECT [ hintComment ] [ ALL | DISTINCT [ ON &#x27;(&#x27; expression [ &#x27;,&#x27; expression ]* &#x27;)&#x27; ] ] { * | projectItem [, projectItem ]* [ , ] }</span><br></span><span class="token-line" style="color:#E9E6DF"><span class="token plain">      FROM tableExpression</span><br></span><span class="token-line" style="color:#E9E6DF"><span class="token plain">      [ WHERE booleanExpression ]</span><br></span><span class="token-line" style="color:#E9E6DF"><span class="token plain">      [ GROUP BY { ALL | [ ALL | DISTINCT ] { groupItem [, groupItem ]* } } ]</span><br></span><span class="token-line" style="color:#E9E6DF"><span class="token plain">      [ HAVING booleanExpression ]</span><br></span><span class="token-line" style="color:#E9E6DF"><span class="token plain">      [ QUALIFY booleanExpression ]</span><br></span></code></pre></div></div>
 <p>The list of <code>projectItem</code>s may end with a comma.</p>
@@ -362,6 +366,18 @@ warnings into errors</p>
 a corresponding variable which can silence it.  The variable name is
 obtained by converting the warning name by replacing all spaces with
 underscores.  Example <code>SET FELDERA_IGNORE_WARNING_UNUSED_COLUMN = ON</code>.</p>
+</li>
+<li class="">
+<p><code>FELDERA_ALLOW_DUPLICATE_COLUMNS</code> - allows a query to produce two
+columns with the same name.  The default is <code>ON</code>: the compiler adds a
+number to a repeated name.  If the value is <code>OFF</code>, the compiler does
+not change the names, and a repeated name is an error in a view and in
+a common table expression.  In a subquery in the <code>FROM</code> clause, it is
+an error to refer to a repeated name.  A list of column names, as in
+<code>CREATE VIEW v(a, b) AS ...</code>, prevents the error.</p>
+<p>For example, if <code>t</code> and <code>s</code> both have the columns <code>id</code> and <code>x</code>, the
+view <code>CREATE VIEW v AS SELECT * FROM t JOIN s ON t.id = s.id</code> has the
+columns <code>id</code>, <code>x</code>, <code>id0</code>, and <code>x0</code>.  With <code>SET FELDERA_ALLOW_DUPLICATE_COLUMNS = OFF</code> the compiler rejects this view.</p>
 </li>
 </ul>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="experimental-options">Experimental options<a href="#experimental-options" class="hash-link" aria-label="Direct link to Experimental options" title="Direct link to Experimental options" translate="no">​</a></h3>

@@ -228,7 +228,7 @@ info:
     email: dev@feldera.com
   license:
     name: MIT OR Apache-2.0
-  version: 0.400.0
+  version: 0.401.0
 paths:
   /config/authentication:
     get:
